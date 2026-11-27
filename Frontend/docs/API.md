@@ -1,106 +1,120 @@
-# Backend API contract
+# OmniStock DMS+IMS: API list
 
-The app talks to the backend **only** through `services/api.js`. Every screen calls one of the
-functions below. Today they return sample data (`services/mock.js`); set `EXPO_PUBLIC_API_URL`
-in `.env` and the same calls go to your server with no screen changes.
+The mobile app talks to the backend **only** through `services/api.js`. Today every call returns sample data
+(`services/mock.js`). Put the server address in `.env` as `EXPO_PUBLIC_API_URL` and the same calls go to the real server.
 
-## Conventions
-- Base URL: `EXPO_PUBLIC_API_URL`, e.g. `https://api.example.com/v1` (HTTPS only).
-- JSON in and out. Field names are `snake_case`. Dates are `YYYY-MM-DD`. Money is a plain number (no currency symbol).
-- Auth: `Authorization: Bearer <token>` on every request except `GET /companyList` and `POST /auth/login`.
-- Errors: non-2xx with `{ "message": "Human readable text" }`. The app shows `message` to the user.
-- `401` on any call while logged in = token expired: the app logs the user out and shows Login.
-- Statuses (orders and deposits): `pending`, `approved`, `cancelled`.
+Endpoint names follow the backend team's style (`/companyList`, `/productList`, `/login`). Names marked **proposed**
+are my guess in that style; change them in one place, `services/api.js`, once the backend confirms the real names.
 
-## Auth
-| Screen | Call | Request | Response |
-|---|---|---|---|
-| Login (company list) | `GET /companyList` | | `[{ "code": "DX", "name": "DX Group" }]` |
-| Login | `POST /auth/login` | `{ "username": "DMS-0042", "password": "...", "company_code": "DX" }` | `{ "token": "jwt...", "user": { "id": "u1", "name": "Rahim Traders", "dms_code": "DMS-0042", "company": "DX Group" } }` |
-| Profile > Log out | `POST /auth/logout` | | `{ "ok": true }` (optional; the app logs out locally either way) |
+## 1. Rules for every call
 
-`username` is the customer's **DMS code**. The token is stored in the device Keychain/Keystore until Logout.
+| Item | Value |
+|---|---|
+| Base URL | `EXPO_PUBLIC_API_URL` (HTTPS), e.g. `https://api.example.com` |
+| Request headers | `Accept: application/json`. For JSON bodies also `Content-Type: application/json`. For file upload `multipart/form-data` (set automatically). |
+| Auth header | `Authorization: Bearer <token>` on every call **except** `GET /companyList` and `POST /login`. The token comes from `/login`. |
+| Field names | `snake_case`. Dates are `YYYY-MM-DD`. Money is a plain number (no currency symbol). |
+| Statuses (orders, deposits) | `pending`, `approved`, `cancelled` |
 
-## Home
-`GET /dashboard`
+### Response envelope (every call)
 ```json
-{
-  "as_of": "2026-11-25",
-  "order_value": 3280000,
-  "sellout_value": 3420000,
-  "balance": 165000,
-  "deposit_total": 2300000,
-  "profile_complete": false
-}
+{ "result": "SUCCESS", "data": ... }
 ```
-- `order_value`: total of orders until today. The app labels it "Excluding cancelled", so exclude cancelled orders.
-- `sellout_value`: customer's sales to end customers until today.
-- `balance`: current available balance (same number as the last ledger row).
-- `deposit_total`: approved deposits.
+The app unwraps this in one place (`services/http.js`). Screens only ever receive what is inside `data`.
+- `result` = `SUCCESS` -> the app uses `data`.
+- anything else, or an HTTP status that is not 2xx -> error. The app shows `message` to the user, so please send
+  `{ "result": "FAILED", "message": "Wrong password" }`.
+- HTTP `401` while logged in = token expired: the app logs the user out and opens Login.
+
+## 2. Endpoint list
+
+Where inputs go: **Header** / **Query** (after `?` in the URL) / **Body** (JSON) / **Form** (multipart). "none" = nothing to send.
+
+### Auth
+| # | Call | Auth | Header | Query | Body | `data` you send back |
+|---|---|---|---|---|---|---|
+| 1 | `GET /companyList` | no | none | none | none | `[{ id, code, name }]` |
+| 2 | `POST /login` | no | none | none | `username`, `password`, `company_code` | `{ token, user: { id, name, dms_code, company } }` |
+| 3 | `POST /logout` (**proposed**) | yes | token | none | none | `null` (optional; the app logs out on the phone either way) |
+
+- `username` is the distributor's **DMS code**.
+- `company_code` is the `code` of the company picked from #1 (for example `"1000"`). If the backend wants `id` instead, tell me; it is a one-line change.
+- The token is kept in the phone's Keychain/Keystore until the user taps Log out.
+
+### Home
+| # | Call | Header | Query | Body | `data` you send back |
+|---|---|---|---|---|---|
+| 4 | `GET /dashboard` (**proposed**) | token | none | none | `{ as_of, order_value, sellout_value, balance, deposit_total, profile_complete }` |
+| 5 | `GET /incentive` (**proposed**) | token | none | none | `{ period, earned, sales_achieved, sales_target, note }` |
+
+- `order_value`: total of all orders until today, **excluding cancelled**.
+- `sellout_value`: the distributor's sales to end customers until today.
+- `balance`: current balance (same as the last ledger row). `deposit_total`: approved deposits.
 - `profile_complete`: `false` while BIN or TIN is missing (shows the "Complete your profile" prompt).
+- Incentive is calculated entirely by the backend. `sales_achieved`, `sales_target`, `note` are optional; without `sales_target` the progress bar is hidden. If the call fails the card is simply hidden.
 
-`GET /incentive`  (calculated entirely by the backend)
+### Inventory
+| # | Call | Header | Query | Body | `data` you send back |
+|---|---|---|---|---|---|
+| 6 | `GET /productList` | token | `search` (optional) | none | `[{ id, product_name, sku, category, brand, unit_price, available }]` |
+
+- `available` is what the distributor can order. The app hides products where `available <= 0`.
+- Large catalogs: add `page` and `limit` to the query later. The app currently loads the full list.
+
+### Orders
+| # | Call | Header | Query | Body | `data` you send back |
+|---|---|---|---|---|---|
+| 7 | `GET /orderList` (**proposed**) | token | `days` (e.g. 15), `status` (`pending`/`approved`/`cancelled`); both optional | none | `[order]`, newest first |
+| 8 | `POST /createOrder` (**proposed**) | token | none | `items: [{ product_id, qty, unit_price }]`, `note` | the created `order` with `status: "pending"` |
+
+`order`:
 ```json
-{ "period": "November 2026", "earned": 24500, "sales_achieved": 612500, "sales_target": 1000000, "note": "Calculated by head office" }
+{ "id": "o1009", "order_no": "SO-1009", "date": "2026-11-24", "status": "pending", "total": 465000, "note": "",
+  "items": [{ "product_id": "1", "product_name": "iPhone 15 Pro Max", "sku": "AAPL-IP15PM-256G", "qty": 2, "unit_price": 185000 }],
+  "courier": null }
 ```
-`sales_achieved`, `sales_target` and `note` are optional. Without `sales_target` the progress bar is hidden.
-If this call fails the incentive card is simply not shown.
+- `courier` stays `null` until logistics adds it, then `{ name, tracking_no, phone }`.
+- **The server must re-check stock** (`qty <= available`) and **recompute prices**; do not trust `unit_price` from the phone. On a problem send `result` not SUCCESS with a `message` such as "iPhone 15 Pro Max has only 1 available."
 
-## Inventory
-`GET /products?search=` -> array
+### Finance
+| # | Call | Header | Query | Body / Form | `data` you send back |
+|---|---|---|---|---|---|
+| 9 | `GET /ledgerList` (**proposed**) | token | none | none | `[ledger_row]`, **oldest first** |
+| 10 | `GET /bankList` (**proposed**) | token | none | none | `[{ id, name, account_no }]` |
+| 11 | `GET /depositList` (**proposed**) | token | none | none | `[deposit]`, newest first |
+| 12 | `POST /createDeposit` (**proposed**) | token | none | **Form** (multipart): `voucher_no`, `date`, `bank_id`, `amount`, optional file `attachment` (PDF/JPG/PNG, max 5 MB) | the created `deposit` with `status: "pending"` |
+
+`ledger_row`:
 ```json
-[{ "id": "1", "product_name": "iPhone 15 Pro Max", "sku": "AAPL-IP15PM-256G", "category": "Electronics",
-   "brand": "Apple", "unit_price": 185000, "available": 57 }]
+{ "id": "L1", "date": "2026-11-10", "voucher": "DEP-901", "particular": "Bank Deposit: BRAC Bank",
+  "narration": "Deposit approved", "debit": 0, "credit": 500000, "balance": 500000, "type": "Bank" }
 ```
-`available` is the quantity the customer may order. The app hides products with `available <= 0`.
-(For large catalogs add `page` and `limit`; the app currently loads the full list.)
+- `type` is one of `Sales`, `Bank`, `Cash`, `Adjustment`.
+- **debit = money out (orders), credit = money in (deposits)**. `balance` is the running balance computed by the server.
 
-## Orders
-`GET /orders?days=15&status=pending` -> array, newest first. `days` and `status` are optional.
+`deposit`:
 ```json
-[{ "id": "o1009", "order_no": "SO-1009", "date": "2026-11-24", "status": "pending", "total": 465000, "note": "",
-   "items": [{ "product_id": "1", "product_name": "iPhone 15 Pro Max", "sku": "AAPL-IP15PM-256G", "qty": 2, "unit_price": 185000 }],
-   "courier": null }]
+{ "id": "d3", "voucher_no": "DEP-955", "date": "2026-11-22", "bank_id": "1", "bank_name": "Dutch-Bangla Bank",
+  "amount": 300000, "status": "pending", "attachment_url": null }
 ```
-`courier` is `null` until logistics uploads it from the back panel, then:
-`{ "name": "Pathao Courier", "tracking_no": "PC-88213", "phone": "01700-000000" }`
+A deposit changes the balance only after it is approved.
 
-`POST /orders`  (place order from the cart)
-```json
-{ "items": [{ "product_id": "1", "qty": 2, "unit_price": 185000 }], "note": "Deliver before Friday" }
-```
-Response: the created order (same shape as above, `status: "pending"`).
-**The server must re-validate** stock (`qty <= available`) and **recompute prices**; do not trust `unit_price`.
-Return `{ "message": "..." }` with a 4xx if invalid (e.g. "iPhone 15 Pro Max has only 1 available.").
+### Profile
+| # | Call | Header | Query | Body | `data` you send back |
+|---|---|---|---|---|---|
+| 13 | `GET /profile` (**proposed**) | token | none | none | `{ name, dms_code, company, phone, email, address, bin, tin }` |
+| 14 | `POST /updateProfile` (**proposed**) | token | none | `bin`, `tin`, `phone`, `email`, `address` | the updated profile (same shape as #13) |
 
-## Finance
-`GET /ledger` -> array, **oldest first** (the app shows newest first)
-```json
-[{ "id": "L1", "date": "2026-11-10", "voucher": "DEP-901", "particular": "Bank Deposit: BRAC Bank",
-   "narration": "Deposit approved", "debit": 0, "credit": 500000, "balance": 500000, "type": "Bank" }]
-```
-`type` is one of `Sales`, `Bank`, `Cash`, `Adjustment`. Convention used by the screens:
-**debit = money out (orders), credit = money in (deposits)**, `balance` = running balance computed by the server.
+- **BIN and TIN are mandatory.** The app checks for a 13-digit BIN and a 12-digit TIN (`services/config.js`); please validate on the server too.
+- `name`, `dms_code` and `company` are read-only in the app.
 
-`GET /banks` -> `[{ "id": "1", "name": "Dutch-Bangla Bank", "account_no": "****1234" }]`
+## 3. Questions for the backend team
+1. Final names for the calls marked **proposed**, and whether POST or PUT is used for updates.
+2. Does `/login` expect `company_code` or the company `id`?
+3. What does `/login` return: token only, or token plus user details? What is the token field called?
+4. Auth header: is it `Authorization: Bearer <token>`, or another header name?
+5. Error shape: for a wrong password, what do you send? (The app expects a `message` text next to a non-SUCCESS `result`.)
+6. Which endpoint supplies the sell-out value, and is there a way for the distributor to enter sell-out in the app?
 
-`GET /deposits` -> array, newest first
-```json
-[{ "id": "d3", "voucher_no": "DEP-955", "date": "2026-11-22", "bank_id": "1", "bank_name": "Dutch-Bangla Bank",
-   "amount": 300000, "status": "pending", "attachment_url": null }]
-```
-`POST /deposits` is **multipart/form-data**: `voucher_no`, `date`, `bank_id`, `amount`, optional file field `attachment` (PDF/JPG/PNG, max 5MB).
-Response: the created deposit with `status: "pending"`. Balance changes only after approval.
-
-## Profile
-`GET /profile`
-```json
-{ "name": "Rahim Traders", "dms_code": "DMS-0042", "company": "DX Group",
-  "phone": "01711-000000", "email": "rahim@example.com", "address": "Motijheel, Dhaka", "bin": "", "tin": "" }
-```
-`PUT /profile` with `{ "bin", "tin", "phone", "email", "address" }` -> updated profile.
-**BIN and TIN are mandatory.** The app enforces 13-digit BIN and 12-digit TIN (`services/config.js`); validate on the server too.
-`name`, `dms_code` and `company` are read-only in the app.
-
-## Not built yet (in the proposal)
+## 4. Not built yet (in the business proposal)
 Notifications (send to all/individual, read status), pagination, token refresh, order/deposit push updates, and a sell-out entry screen.

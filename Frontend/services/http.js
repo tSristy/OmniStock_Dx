@@ -38,11 +38,18 @@ export async function request(method, path, { query, body, form } = {}) {
     clearTimeout(timer);
   }
 
-  let data = null;
-  try { data = await res.json(); } catch (e) { /* empty body */ }
+  let json = null;
+  try { json = await res.json(); } catch (e) { /* empty body */ }
 
   // Expired/invalid token while logged in -> send the user back to login
   if (res.status === 401 && token && onUnauthorized) onUnauthorized();
-  if (!res.ok) throw new Error((data && data.message) || `Request failed (${res.status})`);
-  return data;
+
+  // Backend envelope: { "result": "SUCCESS", "data": ... }.
+  // Anything other than SUCCESS (or a non-2xx status) is an error; screens only ever see `data`.
+  const ok = res.ok && (!json || json.result === undefined || String(json.result).toUpperCase() === 'SUCCESS');
+  if (!ok) {
+    const msg = json && (json.message || json.msg || json.error || (typeof json.data === 'string' ? json.data : null));
+    throw new Error(msg || `Request failed (${res.status})`);
+  }
+  return json && json.result !== undefined ? json.data : json;
 }

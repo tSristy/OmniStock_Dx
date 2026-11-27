@@ -7,9 +7,9 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return toYMD(d); };
 
 const COMPANIES = [
-  { code: 'DX', name: 'DX Group' },
-  { code: 'TBL', name: 'Techno Bangla Ltd' },
-  { code: 'DT', name: 'Demo Traders' },
+  { id: 1, code: 'DX', name: 'DX Group' },
+  { id: 2, code: 'TBL', name: 'Techno Bangla Ltd' },
+  { id: 3, code: 'DT', name: 'Demo Traders' },
 ];
 
 const PRODUCTS = [
