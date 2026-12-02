@@ -1,16 +1,19 @@
-// Blue + black palette. Hex values are only for things classes can't reach
-// (icon colors, native shadows, gradients). Everything else uses Tailwind classes.
+// Colors come from palette.js (single source of truth, shared with tailwind.config.js).
+// Use `colors.*` only where a class can't reach (icon colors, gradients, native shadows);
+// everywhere else use Tailwind classes such as bg-brand-600.
+const palette = require('./palette');
 export const CURRENCY = '৳';
 
 export const colors = {
   white: '#ffffff',
   slate50: '#f8fafc', slate100: '#f1f5f9', slate200: '#e2e8f0', slate300: '#cbd5e1',
   slate400: '#94a3b8', slate500: '#64748b', slate600: '#475569', slate900: '#0f172a',
-  indigo50: '#eef2ff', indigo100: '#e0e7ff', indigo200: '#c7d2fe', indigo500: '#6366f1', indigo600: '#4f46e5', indigo700: '#4338ca',
-  violet500: '#8b5cf6', violet700: '#6d28d9',
+  brand50: palette.brand[50], brand100: palette.brand[100], brand200: palette.brand[200],
+  brand500: palette.brand[500], brand600: palette.brand[600], brand700: palette.brand[700], brand900: palette.brand[900],
   blue50: '#eff6ff', blue100: '#dbeafe', blue200: '#bfdbfe', blue300: '#93c5fd',
   blue500: '#3b82f6', blue600: '#2563eb', blue700: '#1d4ed8', blue900: '#0b1f5c',
-  slate800: '#1e293b', ink: '#0b0b0c',
+  slate800: '#1e293b',
+  success: palette.status.success, warn: palette.status.warning, danger: palette.status.danger,
 };
 
 export const cardShadow = {
@@ -52,3 +55,6 @@ export const formatDate = (ymd) => {
 export const initials = (name = '') =>
   name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join('') || '?';
 export const NAV_HEIGHT = 64;
+
+// Most units a customer may order of a product (null = backend only says in/out of stock)
+export const maxQty = (p) => (p.available == null ? 999999 : p.available);

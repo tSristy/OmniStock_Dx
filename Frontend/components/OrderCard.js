@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from './AppText';
 import Icon from './Icon';
 import StatusBadge from './StatusBadge';
 import { colors, cardShadow, cur, formatDate } from '../theme';
@@ -12,8 +13,8 @@ const OrderCard = ({ order, onPress }) => (
     className="bg-white rounded-2xl p-4 border border-slate-100 flex-row items-center justify-between mb-3 active:bg-slate-50"
   >
     <View className="flex-row items-center gap-3 shrink">
-      <View className="h-10 w-10 rounded-xl bg-indigo-50 items-center justify-center">
-        <Icon name="receipt" size={16} color={colors.indigo600} />
+      <View className="h-10 w-10 rounded-xl bg-brand-50 items-center justify-center">
+        <Icon name="receipt" size={16} color={colors.brand600} />
       </View>
       <View className="shrink">
         <Text className="font-bold text-sm text-slate-800" numberOfLines={1}>{order.order_no}</Text>

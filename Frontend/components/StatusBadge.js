@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './AppText';
 
 // Full class strings so Tailwind can see them. Status colors are the only non-blue/black accents.
 const STYLES = {

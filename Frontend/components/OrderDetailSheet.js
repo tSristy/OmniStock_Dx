@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './AppText';
 import BottomSheet from './BottomSheet';
 import { SheetHeader } from './FormParts';
 import StatusBadge from './StatusBadge';
@@ -43,7 +44,7 @@ const OrderDetailSheet = ({ order, onClose }) => (
 
         <View className="bg-slate-50 border border-slate-100 rounded-2xl p-4">
           <View className="flex-row items-center gap-2 mb-2">
-            <Icon name="truck" size={13} color={colors.indigo600} />
+            <Icon name="truck" size={13} color={colors.brand600} />
             <Text className="text-[10px] font-extrabold uppercase tracking-[1.5px] text-slate-400">Courier</Text>
           </View>
           {order.courier ? (

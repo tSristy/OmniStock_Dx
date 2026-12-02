@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from '../components/AppText';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CartSheet from '../components/CartSheet';
 import { NavContext } from '../context/NavContext';
 import { useCart } from '../context/CartContext';
-import { NAV_HEIGHT } from '../theme';
+import { NAV_HEIGHT, colors } from '../theme';
 import { tap } from '../haptics';
 import HomeScreen from '../screens/HomeScreen';
 import InventoryScreen from '../screens/InventoryScreen';
@@ -22,7 +23,7 @@ const TABS = [
 ];
 
 const floating = {
-  backgroundColor: '#ffffff',
+  backgroundColor: colors.white,
   shadowColor: '#000',
   shadowOffset: { width: 0, height: 8 },
   shadowOpacity: 0.12,
@@ -58,10 +59,10 @@ export default function MainTabs() {
                 <Pressable
                   key={t.key}
                   onPress={() => { if (!active) tap(); setTab(t.key); }}
-                  className={`h-12 rounded-full flex-row items-center justify-center ${active ? 'bg-[#ececec] px-4 gap-2' : 'w-12'}`}
+                  className={`h-12 rounded-full flex-row items-center justify-center ${active ? 'bg-slate-100 px-4 gap-2' : 'w-12'}`}
                 >
-                  <Ionicons name={active ? t.icon : `${t.icon}-outline`} size={22} color={active ? '#0b0b0c' : '#9a9a9f'} />
-                  {active ? <Text className="text-[#0b0b0c] text-sm font-bold">{t.label}</Text> : null}
+                  <Ionicons name={active ? t.icon : `${t.icon}-outline`} size={22} color={active ? colors.slate900 : colors.slate400} />
+                  {active ? <Text className="text-slate-900 text-sm font-bold">{t.label}</Text> : null}
                 </Pressable>
               );
             })}
@@ -71,7 +72,7 @@ export default function MainTabs() {
             onPress={() => { tap(); setCartOpen(true); }}
             style={[floating, { width: NAV_HEIGHT, height: NAV_HEIGHT, borderRadius: NAV_HEIGHT / 2, alignItems: 'center', justifyContent: 'center' }]}
           >
-            <Ionicons name="cart-outline" size={26} color="#0b0b0c" />
+            <Ionicons name="cart-outline" size={26} color={colors.slate900} />
             {cart.lines > 0 ? (
               <View className="absolute top-2 right-2 min-w-[20px] h-5 px-1 rounded-full bg-red-500 items-center justify-center">
                 <Text className="text-white text-[11px] font-bold">{cart.lines}</Text>

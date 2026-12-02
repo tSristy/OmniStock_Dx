@@ -19,7 +19,7 @@ export async function request(method, path, { query, body, form } = {}) {
   }
 
   const headers = { Accept: 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  if (token) headers.Authorization = `${token}`;
   let payload;
   if (form) payload = form; // multipart: let fetch set the boundary
   else if (body !== undefined) {

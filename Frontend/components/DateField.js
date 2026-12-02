@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable, Platform } from 'react-native';
+import { View, Pressable, Platform } from 'react-native';
+import { Text } from './AppText';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import Icon from './Icon';
 import { colors, toYMD } from '../theme';
@@ -16,7 +17,7 @@ const DateField = ({ value, onChange }) => {
       </View>
       {Platform.OS === 'ios' ? (
         <View className="items-start">
-          <DateTimePicker value={value} mode="date" display="compact" accentColor={colors.indigo600} onChange={(_, d) => d && onChange(d)} />
+          <DateTimePicker value={value} mode="date" display="compact" accentColor={colors.brand600} onChange={(_, d) => d && onChange(d)} />
         </View>
       ) : (
         <Pressable onPress={openAndroid} className="py-4">

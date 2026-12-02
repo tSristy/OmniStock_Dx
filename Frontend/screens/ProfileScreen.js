@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable, Alert, ActivityIndicator, Platform } from 'react-native';
+import { View, Pressable, Alert, ActivityIndicator, Platform } from 'react-native';
+import { Text } from '../components/AppText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Screen, PageHeader, LoadingBlock, ErrorBlock } from '../components/Screen';
 import { Label, IconInput } from '../components/FormParts';
@@ -30,8 +31,8 @@ export const validateProfile = (f) => {
 const Card = ({ icon, title, hint, children }) => (
   <View style={cardShadow} className="bg-white rounded-[28px] border border-slate-100 p-5 mb-4">
     <View className="flex-row items-center gap-3 mb-5">
-      <View className="h-10 w-10 rounded-xl bg-indigo-50 items-center justify-center">
-        <Icon name={icon} size={16} color={colors.indigo600} />
+      <View className="h-10 w-10 rounded-xl bg-brand-50 items-center justify-center">
+        <Icon name={icon} size={16} color={colors.brand600} />
       </View>
       <View className="shrink">
         <Text className="text-[15px] font-black text-slate-900">{title}</Text>
@@ -49,8 +50,8 @@ const DigitCounter = ({ value, length, error }) => {
     <View className="flex-row justify-between items-center mt-2 px-1">
       {error ? <Text className="text-rose-600 text-xs font-semibold">{error}</Text> : <Text className="text-slate-400 text-xs">{length} digits</Text>}
       <View className="flex-row items-center gap-1">
-        {done ? <Icon name="circle-check" size={11} color={colors.indigo600} /> : null}
-        <Text className={`text-[11px] font-bold ${done ? 'text-indigo-600' : 'text-slate-400'}`}>{value.length} / {length}</Text>
+        {done ? <Icon name="circle-check" size={11} color={colors.brand600} /> : null}
+        <Text className={`text-[11px] font-bold ${done ? 'text-brand-600' : 'text-slate-400'}`}>{value.length} / {length}</Text>
       </View>
     </View>
   );
@@ -108,13 +109,13 @@ export default function ProfileScreen() {
       <View className="px-6">
         {/* Identity card */}
         <LinearGradient
-          colors={[colors.slate900, '#312e81']}
+          colors={[colors.slate900, colors.brand900]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[{ borderRadius: 32, padding: 24, marginBottom: 20 }, bigShadow(colors.slate900)]}
         >
           <View className="items-center">
-            <View className="h-24 w-24 rounded-full bg-indigo-600 items-center justify-center border-4 border-white/20 mb-4">
+            <View className="h-24 w-24 rounded-full bg-brand-600 items-center justify-center border-4 border-white/20 mb-4">
               <Text className="text-white text-[32px] font-black">{initials(user.name)}</Text>
             </View>
             <Text className="text-white text-[22px] font-black tracking-tight text-center" numberOfLines={2}>{user.name}</Text>
@@ -122,12 +123,12 @@ export default function ProfileScreen() {
 
             <View className="flex-row flex-wrap justify-center gap-2 mt-4">
               <View className="flex-row items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full">
-                <Icon name="id-badge" size={11} color="#c7d2fe" />
-                <Text className="text-indigo-100 text-[11px] font-bold uppercase tracking-[1px]">{user.dms_code}</Text>
+                <Icon name="id-badge" size={11} color={colors.brand200} />
+                <Text className="text-brand-100 text-[11px] font-bold uppercase tracking-[1px]">{user.dms_code}</Text>
               </View>
               <View className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-full ${taxDone ? 'bg-white/10' : 'bg-amber-400/20'}`}>
-                <Icon name={taxDone ? 'circle-check' : 'triangle-exclamation'} size={11} color={taxDone ? '#c7d2fe' : '#fbbf24'} />
-                <Text className={`text-[11px] font-bold uppercase tracking-[1px] ${taxDone ? 'text-indigo-100' : 'text-amber-300'}`}>{taxDone ? 'BIN & TIN added' : 'BIN / TIN needed'}</Text>
+                <Icon name={taxDone ? 'circle-check' : 'triangle-exclamation'} size={11} color={taxDone ? colors.brand200 : colors.warn} />
+                <Text className={`text-[11px] font-bold uppercase tracking-[1px] ${taxDone ? 'text-brand-100' : 'text-amber-300'}`}>{taxDone ? 'BIN & TIN added' : 'BIN / TIN needed'}</Text>
               </View>
             </View>
           </View>
@@ -183,7 +184,7 @@ export default function ProfileScreen() {
             <Pressable
               onPress={save}
               disabled={busy || !dirty}
-              className={`py-5 bg-indigo-600 rounded-3xl flex-row items-center justify-center gap-3 active:bg-indigo-700 ${busy || !dirty ? 'opacity-40' : ''}`}
+              className={`py-5 bg-brand-600 rounded-3xl flex-row items-center justify-center gap-3 active:bg-brand-700 ${busy || !dirty ? 'opacity-40' : ''}`}
             >
               {busy ? <ActivityIndicator color="#fff" /> : <Icon name="floppy-disk" size={14} color="#fff" />}
               <Text className="text-white font-black text-sm uppercase tracking-[2px]">{busy ? 'Saving…' : dirty ? 'Save changes' : taxDone ? 'All saved' : 'Add BIN & TIN to continue'}</Text>
@@ -194,7 +195,7 @@ export default function ProfileScreen() {
         {/* Log out */}
         <Pressable onPress={confirmLogout} style={cardShadow} className="mt-6 bg-white rounded-3xl border border-slate-100 p-4 flex-row items-center gap-4 active:bg-slate-50">
           <View className="h-11 w-11 rounded-2xl bg-rose-50 items-center justify-center">
-            <Icon name="right-from-bracket" size={16} color="#e11d48" />
+            <Icon name="right-from-bracket" size={16} color={colors.danger} />
           </View>
           <View className="flex-1">
             <Text className="text-rose-600 font-black text-[15px]">Log out</Text>

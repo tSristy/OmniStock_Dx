@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from '../components/AppText';
 import { Screen, PageHeader, EmptyState, LoadingBlock, ErrorBlock } from '../components/Screen';
 import LedgerEntryRow from '../components/LedgerEntryRow';
 import StatusBadge from '../components/StatusBadge';
@@ -32,7 +33,7 @@ export default function FinanceScreen() {
           <View style={bigShadow(colors.slate900)} className="bg-slate-900 rounded-[32px] p-6 mb-6">
             <Text className="text-slate-400 text-xs font-black uppercase tracking-[3px]">Available balance</Text>
             <Text className="text-white text-[34px] font-black mt-2 mb-5" numberOfLines={1} adjustsFontSizeToFit>{dash.data ? cur(dash.data.balance) : '—'}</Text>
-            <Pressable onPress={() => { press(); setDepositOpen(true); }} className="self-start flex-row items-center gap-2 bg-indigo-600 rounded-full px-5 py-3 active:bg-indigo-700">
+            <Pressable onPress={() => { press(); setDepositOpen(true); }} className="self-start flex-row items-center gap-2 bg-brand-600 rounded-full px-5 py-3 active:bg-brand-700">
               <Icon name="plus" size={12} color="#fff" />
               <Text className="text-white font-black text-[12px] uppercase tracking-[1px]">New deposit</Text>
             </Pressable>
@@ -44,8 +45,8 @@ export default function FinanceScreen() {
               const active = tab === t.key;
               return (
                 <Pressable key={t.key} onPress={() => { tap(); setTab(t.key); }} className="pb-3">
-                  <Text className={`text-xs font-black uppercase tracking-[1.5px] ${active ? 'text-indigo-600' : 'text-slate-400'}`}>{t.label}</Text>
-                  {active ? <View className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600 rounded-full" /> : null}
+                  <Text className={`text-xs font-black uppercase tracking-[1.5px] ${active ? 'text-brand-600' : 'text-slate-400'}`}>{t.label}</Text>
+                  {active ? <View className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-600 rounded-full" /> : null}
                 </Pressable>
               );
             })}
@@ -70,8 +71,8 @@ export default function FinanceScreen() {
             (deposits.data || []).map((d) => (
               <View key={d.id} style={cardShadow} className="bg-white rounded-2xl p-4 border border-slate-200 flex-row items-center justify-between mb-3">
                 <View className="flex-row items-center gap-3 shrink">
-                  <View className="h-10 w-10 rounded-xl bg-indigo-50 items-center justify-center">
-                    <Icon name="building-columns" size={15} color={colors.indigo600} />
+                  <View className="h-10 w-10 rounded-xl bg-brand-50 items-center justify-center">
+                    <Icon name="building-columns" size={15} color={colors.brand600} />
                   </View>
                   <View className="shrink">
                     <Text className="font-bold text-slate-900 text-sm" numberOfLines={1}>{d.bank_name}</Text>

@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './AppText';
 import { cur, formatDate } from '../theme';
 
 const typeClasses = {
-  Sales: { bg: 'bg-indigo-50', fg: 'text-indigo-600' },
+  Sales: { bg: 'bg-brand-50', fg: 'text-brand-600' },
   Bank: { bg: 'bg-blue-50', fg: 'text-blue-600' },
   Cash: { bg: 'bg-amber-50', fg: 'text-amber-600' },
   Adjustment: { bg: 'bg-slate-100', fg: 'text-slate-600' },
@@ -23,7 +24,7 @@ const LedgerEntryRow = ({ entry, isLast }) => {
           <View className={`px-1.5 py-0.5 rounded ${tc.bg}`}>
             <Text className={`text-[9px] font-bold uppercase ${tc.fg}`}>{entry.type}</Text>
           </View>
-          <Text className="text-[10px] text-slate-400 mt-1" style={{ fontFamily: 'Courier' }}>{entry.voucher}</Text>
+          <Text className="text-[10px] text-slate-400 mt-1 font-mono">{entry.voucher}</Text>
         </View>
       </View>
 

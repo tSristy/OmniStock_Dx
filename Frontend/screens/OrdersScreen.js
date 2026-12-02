@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '../components/AppText';
 import { Screen, PageHeader, EmptyState, LoadingBlock, ErrorBlock } from '../components/Screen';
 import OrderCard from '../components/OrderCard';
 import OrderDetailSheet from '../components/OrderDetailSheet';

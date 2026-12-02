@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './AppText';
 import Icon from './Icon';
 import { cardShadow } from '../theme';
 
-// bg / iconColor: tile background class and icon hex, e.g. "bg-indigo-50" + colors.indigo600
-const StatCard = ({ label, value, sub, icon, bg = 'bg-indigo-50', iconColor }) => (
+// bg / iconColor: tile background class and icon hex, e.g. "bg-brand-50" + colors.brand600
+const StatCard = ({ label, value, sub, icon, bg = 'bg-brand-50', iconColor }) => (
   <View style={cardShadow} className="flex-1 bg-white p-4 rounded-2xl border border-slate-100">
     <View className={`h-10 w-10 rounded-xl items-center justify-center mb-3 ${bg}`}>
       <Icon name={icon} size={18} color={iconColor} />

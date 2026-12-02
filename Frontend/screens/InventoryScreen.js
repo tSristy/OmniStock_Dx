@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { View, Text, TextInput, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text, TextInput } from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen, PageHeader, EmptyState, LoadingBlock, ErrorBlock } from '../components/Screen';
 import ProductCard from '../components/ProductCard';
@@ -9,7 +10,7 @@ import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { useApi } from '../hooks/useApi';
 import api from '../services/api';
-import { colors, cardShadow, bigShadow, cur, NAV_HEIGHT } from '../theme';
+import { colors, cardShadow, bigShadow, cur, NAV_HEIGHT, maxQty } from '../theme';
 import { tap, success } from '../haptics';
 
 export default function InventoryScreen() {
@@ -18,13 +19,14 @@ export default function InventoryScreen() {
   const { notify } = useToast();
   const [search, setSearch] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
+  const [limit, setLimit] = useState(30); // the real catalog has 1000+ items; render in pages
   const products = useApi(() => api.getProducts(), []);
 
   // Only products with stock can be ordered
   const list = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (products.data || []).filter(
-      (p) => p.available > 0 && (!q || p.product_name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
+      (p) => p.in_stock && (!q || String(p.product_name || '').toLowerCase().includes(q) || String(p.sku || '').toLowerCase().includes(q))
     );
   }, [products.data, search]);
 
@@ -32,7 +34,7 @@ export default function InventoryScreen() {
     const n = parseInt(qtyText, 10);
     if (!n || n < 1) { notify('Enter a quantity of 1 or more.', 'error'); return; }
     const inCart = cart.qtyOf(product.id);
-    if (inCart + n > product.available) {
+    if (inCart + n > maxQty(product)) {
       notify(`Only ${product.available} available${inCart ? ` (${inCart} already in your cart)` : ''}.`, 'error');
       return;
     }
@@ -54,7 +56,7 @@ export default function InventoryScreen() {
             <Pressable onPress={() => { tap(); setCartOpen(true); }} style={cardShadow} className="h-12 w-12 rounded-2xl bg-white border border-slate-100 items-center justify-center active:opacity-80">
               <Icon name="cart-shopping" size={18} color={colors.slate900} />
               {cart.lines > 0 ? (
-                <View className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-indigo-600 border-2 border-white items-center justify-center">
+                <View className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-brand-600 border-2 border-white items-center justify-center">
                   <Text className="text-white text-[10px] font-black">{cart.lines}</Text>
                 </View>
               ) : null}
@@ -71,10 +73,10 @@ export default function InventoryScreen() {
               placeholder="Search name or SKU…"
               placeholderTextColor={colors.slate400}
               value={search}
-              onChangeText={setSearch}
+              onChangeText={(t) => { setSearch(t); setLimit(30); }}
               clearButtonMode="while-editing"
               autoCorrect={false}
-              selectionColor={colors.indigo500}
+              selectionColor={colors.brand500}
               className="bg-slate-50 border border-slate-100 rounded-2xl py-4 pl-11 pr-4 text-[15px] text-slate-900"
             />
           </View>
@@ -84,7 +86,14 @@ export default function InventoryScreen() {
           {products.loading && !products.data ? <LoadingBlock /> : products.error && !products.data ? (
             <ErrorBlock message={products.error} onRetry={products.reload} />
           ) : list.length ? (
-            list.map((p) => <ProductCard key={p.id} product={p} inCart={cart.qtyOf(p.id)} onAdd={onAdd} />)
+            <>
+              {list.slice(0, limit).map((p) => <ProductCard key={p.id} product={p} inCart={cart.qtyOf(p.id)} onAdd={onAdd} />)}
+              {list.length > limit ? (
+                <Pressable onPress={() => { tap(); setLimit((l) => l + 30); }} className="h-12 rounded-2xl bg-white border border-slate-200 items-center justify-center active:opacity-80">
+                  <Text className="text-slate-700 font-extrabold text-[13px]">Show more ({list.length - limit} left)</Text>
+                </Pressable>
+              ) : null}
+            </>
           ) : (
             <EmptyState icon="boxes-stacked" text="No products found" />
           )}

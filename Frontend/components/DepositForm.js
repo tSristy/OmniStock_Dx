@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable, Alert, ActivityIndicator } from 'react-native';
+import { View, Pressable, Alert, ActivityIndicator } from 'react-native';
+import { Text } from './AppText';
 import * as DocumentPicker from 'expo-document-picker';
 import BottomSheet from './BottomSheet';
 import Icon from './Icon';
@@ -103,13 +104,13 @@ const DepositForm = ({ visible, onClose, onDone }) => {
           <Label>Deposit copy</Label>
           <Pressable
             onPress={pickFile}
-            className={`flex-row items-center justify-center gap-3 border-2 border-dashed rounded-2xl py-5 px-4 ${file ? 'bg-indigo-50 border-indigo-200' : 'bg-slate-50 border-slate-200'}`}
+            className={`flex-row items-center justify-center gap-3 border-2 border-dashed rounded-2xl py-5 px-4 ${file ? 'bg-brand-50 border-brand-200' : 'bg-slate-50 border-slate-200'}`}
           >
-            <View className={`h-10 w-10 rounded-xl items-center justify-center ${file ? 'bg-indigo-600' : 'bg-slate-200'}`}>
+            <View className={`h-10 w-10 rounded-xl items-center justify-center ${file ? 'bg-brand-600' : 'bg-slate-200'}`}>
               <Icon name={file ? 'check' : 'paperclip'} size={15} color={file ? '#fff' : colors.slate500} />
             </View>
             <View className="shrink">
-              <Text className={`text-sm font-bold ${file ? 'text-indigo-700' : 'text-slate-600'}`} numberOfLines={1}>{file ? file.name : 'Upload attachment'}</Text>
+              <Text className={`text-sm font-bold ${file ? 'text-brand-700' : 'text-slate-600'}`} numberOfLines={1}>{file ? file.name : 'Upload attachment'}</Text>
               <Text className="text-[10px] text-slate-400 font-medium">Max size: 5MB (PDF, JPG, PNG)</Text>
             </View>
           </Pressable>

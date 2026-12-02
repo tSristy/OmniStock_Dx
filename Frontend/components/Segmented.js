@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Text } from './AppText';
 import { cardShadow } from '../theme';
 import { tap } from '../haptics';
 
@@ -16,7 +17,7 @@ const Segmented = ({ options, value, onChange }) => (
           className={`flex-1 py-2.5 rounded-xl items-center ${active ? 'bg-white' : ''}`}
         >
           <Text className={`text-[10px] font-black uppercase tracking-[1px] ${active ? 'text-slate-900' : 'text-slate-400'}`}>{o.label}</Text>
-          {o.count !== undefined ? <Text className={`text-sm font-black mt-0.5 ${active ? 'text-indigo-600' : 'text-slate-400'}`}>{o.count}</Text> : null}
+          {o.count !== undefined ? <Text className={`text-sm font-black mt-0.5 ${active ? 'text-brand-600' : 'text-slate-400'}`}>{o.count}</Text> : null}
         </Pressable>
       );
     })}

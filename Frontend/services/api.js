@@ -3,6 +3,22 @@ import { USE_MOCK } from './config';
 import { request as r } from './http';
 import mock from './mock';
 
+// The backend sends strings ("0", "true"). Screens get real types:
+//   unit_price -> number
+//   in_stock   -> boolean
+//   available  -> number of units, or null when the backend only says in/out of stock
+const toNum = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
+export const normalizeProduct = (p) => {
+  const flag = typeof p.available === 'boolean' ? p.available : String(p.available).toLowerCase() === 'true' ? true : String(p.available).toLowerCase() === 'false' ? false : null;
+  const qty = flag === null ? toNum(p.available) : null;
+  return {
+    ...p,
+    unit_price: toNum(p.unit_price) || 0,
+    available: qty,
+    in_stock: flag !== null ? flag : qty > 0,
+  };
+};
+
 const real = {
   // auth
   getCompanies: () => r('GET', '/companyList'),
@@ -14,7 +30,7 @@ const real = {
   getIncentive: () => r('GET', '/incentive'),
 
   // inventory + orders
-  getProducts: (params) => r('GET', '/productList', { query: params }),
+  getProducts: async (params) => ((await r('GET', '/productList', { query: params })) || []).map(normalizeProduct),
   getOrders: (params) => r('GET', '/orderList', { query: params }), // { days, status }
   createOrder: (order) => r('POST', '/createOrder', { body: order }), // { items:[{product_id,qty,unit_price}], note }
 

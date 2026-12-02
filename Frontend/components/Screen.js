@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, ScrollView, RefreshControl, Pressable, ActivityIndicator } from 'react-native';
+import { View, ScrollView, RefreshControl, Pressable, ActivityIndicator } from 'react-native';
+import { Text } from './AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from './Icon';
 import { useAuth } from '../context/AuthContext';
@@ -16,7 +17,7 @@ export const Screen = ({ children, onRefresh, refreshing, bottomPad = 140 }) => 
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
-      refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.indigo600} /> : undefined}
+      refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.brand600} /> : undefined}
     >
       {children}
     </ScrollView>
@@ -69,7 +70,7 @@ export const EmptyState = ({ icon, text }) => (
 );
 
 export const LoadingBlock = () => (
-  <View className="items-center py-14"><ActivityIndicator color={colors.indigo600} /></View>
+  <View className="items-center py-14"><ActivityIndicator color={colors.brand600} /></View>
 );
 
 export const ErrorBlock = ({ message, onRetry }) => (

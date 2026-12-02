@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, ScrollView } from 'react-native';
+import { View, Pressable, ScrollView } from 'react-native';
+import { Text } from '../components/AppText';
 import { Screen, SectionTitle, EmptyState, LoadingBlock, ErrorBlock, ProfileButton } from '../components/Screen';
 import StatCard from '../components/StatCard';
 import IncentiveCard from '../components/IncentiveCard';
@@ -42,7 +43,7 @@ export default function HomeScreen() {
   );
 
   const actions = [
-    { icon: 'file-invoice-dollar', label: 'New Order', bg: 'bg-indigo-600', shadow: colors.indigo600, onPress: () => go('inventory') },
+    { icon: 'file-invoice-dollar', label: 'New Order', bg: 'bg-brand-600', shadow: colors.brand600, onPress: () => go('inventory') },
     { icon: 'piggy-bank', label: 'Deposit', bg: 'bg-blue-500', shadow: colors.blue500, onPress: () => setDepositOpen(true) },
     { icon: 'receipt', label: 'Orders', bg: 'bg-blue-700', shadow: colors.blue700, onPress: () => go('orders') },
     { icon: 'scale-balanced', label: 'Ledger', bg: 'bg-slate-900', shadow: colors.slate900, onPress: () => go('finance') },
@@ -63,13 +64,13 @@ export default function HomeScreen() {
         <View className="px-6">
           {/* BIN / TIN are required */}
           {d && !d.profile_complete ? (
-            <Pressable onPress={() => { tap(); go('profile'); }} className="flex-row items-center gap-3 bg-indigo-50 border border-indigo-100 rounded-2xl p-4 mb-6 active:opacity-80">
-              <Icon name="id-card" size={18} color={colors.indigo600} />
+            <Pressable onPress={() => { tap(); go('profile'); }} className="flex-row items-center gap-3 bg-brand-50 border border-brand-100 rounded-2xl p-4 mb-6 active:opacity-80">
+              <Icon name="id-card" size={18} color={colors.brand600} />
               <View className="flex-1">
                 <Text className="text-slate-900 font-bold text-sm">Complete your profile</Text>
                 <Text className="text-slate-500 text-xs">BIN and TIN numbers are required.</Text>
               </View>
-              <Icon name="chevron-right" size={12} color={colors.indigo600} />
+              <Icon name="chevron-right" size={12} color={colors.brand600} />
             </Pressable>
           ) : null}
 
@@ -80,11 +81,11 @@ export default function HomeScreen() {
             <View className="mb-8">
               <Text className="text-[10px] font-black text-slate-400 uppercase tracking-[3px] mb-4">Until today • {formatDate(d.as_of)}</Text>
               <View className="flex-row gap-4 mb-4">
-                <StatCard label="Order Value" value={cur(d.order_value)} sub="Excluding cancelled" icon="file-invoice-dollar" bg="bg-indigo-50" iconColor={colors.indigo600} />
+                <StatCard label="Order Value" value={cur(d.order_value)} sub="Excluding cancelled" icon="file-invoice-dollar" bg="bg-brand-50" iconColor={colors.brand600} />
                 <StatCard label="Sell-out Value" value={cur(d.sellout_value)} sub="To end customers" icon="chart-line" bg="bg-blue-50" iconColor={colors.blue600} />
               </View>
               <View className="flex-row gap-4">
-                <StatCard label="Balance" value={cur(d.balance)} sub="Available" icon="scale-balanced" bg="bg-indigo-50" iconColor={colors.indigo600} />
+                <StatCard label="Balance" value={cur(d.balance)} sub="Available" icon="scale-balanced" bg="bg-brand-50" iconColor={colors.brand600} />
                 <StatCard label="Deposits" value={cur(d.deposit_total)} sub="Approved" icon="piggy-bank" bg="bg-blue-50" iconColor={colors.blue600} />
               </View>
             </View>
@@ -128,7 +129,7 @@ export default function HomeScreen() {
             <>
               {visible.map((o) => <OrderCard key={o.id} order={o} onPress={setSelected} />)}
               <Pressable onPress={() => { tap(); go('orders'); }} className="items-center py-3">
-                <Text className="text-indigo-600 font-bold text-sm">View all orders</Text>
+                <Text className="text-brand-600 font-bold text-sm">View all orders</Text>
               </Pressable>
             </>
           ) : (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Pressable, TextInput, ActivityIndicator } from 'react-native';
+import { View, Pressable, ActivityIndicator } from 'react-native';
+import { Text, TextInput } from './AppText';
 import BottomSheet from './BottomSheet';
 import { SheetHeader, Label } from './FormParts';
 import QtyStepper from './QtyStepper';
@@ -7,7 +8,7 @@ import Icon from './Icon';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import api from '../services/api';
-import { colors, cur } from '../theme';
+import { colors, cur, maxQty } from '../theme';
 import { success } from '../haptics';
 
 const CartLine = ({ item, onQty, onRemove }) => {
@@ -16,7 +17,7 @@ const CartLine = ({ item, onQty, onRemove }) => {
   useEffect(() => setText(String(qty)), [qty]);
 
   const commit = (t) => {
-    const n = Math.min(product.available, Math.max(1, parseInt(t, 10) || qty));
+    const n = Math.min(maxQty(product), Math.max(1, parseInt(t, 10) || qty));
     setText(String(n));
     if (n !== qty) onQty(n);
   };
@@ -26,14 +27,14 @@ const CartLine = ({ item, onQty, onRemove }) => {
       <View className="flex-row justify-between items-start mb-3">
         <View className="flex-1 pr-3">
           <Text className="font-bold text-slate-900 text-sm">{product.product_name}</Text>
-          <Text className="text-[11px] text-slate-400 mt-0.5">{cur(product.unit_price)} each • {product.available} available</Text>
+          <Text className="text-[11px] text-slate-400 mt-0.5">{product.unit_price > 0 ? `${cur(product.unit_price)} each` : 'Price not set'}{product.available == null ? '' : ` • ${product.available} available`}</Text>
         </View>
         <Pressable onPress={onRemove} hitSlop={10} className="h-8 w-8 rounded-full bg-slate-100 items-center justify-center">
           <Icon name="trash" size={12} color={colors.slate500} />
         </Pressable>
       </View>
       <View className="flex-row items-center justify-between">
-        <QtyStepper value={text} onChange={setText} onCommit={commit} max={product.available} />
+        <QtyStepper value={text} onChange={setText} onCommit={commit} max={maxQty(product)} />
         <Text className="font-black text-slate-900 text-base">{cur(qty * product.unit_price)}</Text>
       </View>
     </View>
@@ -106,7 +107,7 @@ const CartSheet = ({ visible, onClose }) => {
           <Pressable
             onPress={place}
             disabled={busy}
-            className={`py-5 bg-indigo-600 rounded-3xl flex-row items-center justify-center gap-3 active:bg-indigo-700 ${busy ? 'opacity-60' : ''}`}
+            className={`py-5 bg-brand-600 rounded-3xl flex-row items-center justify-center gap-3 active:bg-brand-700 ${busy ? 'opacity-60' : ''}`}
           >
             {busy ? <ActivityIndicator color="#fff" /> : <Icon name="paper-plane" size={14} color="#fff" />}
             <Text className="text-white font-black text-sm uppercase tracking-[2px]">{busy ? 'Placing order…' : 'Place order'}</Text>
