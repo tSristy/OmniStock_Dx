@@ -30,7 +30,6 @@ export default function InventoryScreen() {
     );
   }, [products.data, search]);
 
-  console.log('InventoryScreen: products.data', list);
 
   const onAdd = (product, qtyText, reset) => {
     const n = parseInt(qtyText, 10);

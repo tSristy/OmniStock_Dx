@@ -5,7 +5,14 @@ import { Text } from './AppText';
 // Full class strings so Tailwind can see them. Status colors are the only non-blue/black accents.
 const STYLES = {
   pending: { bg: 'bg-amber-100', fg: 'text-amber-700', label: 'Pending' },
+  OPEN: { bg: 'bg-amber-100', fg: 'text-amber-700', label: 'Pending' },
+  SLS_REQUISITION_MASTER_OPEN: { bg: 'bg-amber-100', fg: 'text-amber-700', label: 'Pending' },
   approved: { bg: 'bg-blue-100', fg: 'text-blue-700', label: 'Approved' },
+  APPROVED: { bg: 'bg-blue-100', fg: 'text-blue-700', label: 'Approved' },
+  SLS_REQUISITION_MASTER_APRVD: { bg: 'bg-blue-100', fg: 'text-blue-700', label: 'Approved' },
+  invoice: { bg: 'bg-green-100', fg: 'text-green-700', label: 'Invoiced' },
+  INVOICE: { bg: 'bg-green-100', fg: 'text-green-700', label: 'Invoiced' },
+  SLS_REQUISITION_MASTER_ClOSE: { bg: 'bg-green-100', fg: 'text-green-700', label: 'Invoiced' },
   cancelled: { bg: 'bg-rose-100', fg: 'text-rose-700', label: 'Cancelled' },
 };
 export const STATUS_KEYS = ['pending', 'approved', 'cancelled'];

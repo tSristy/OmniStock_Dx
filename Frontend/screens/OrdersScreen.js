@@ -12,20 +12,15 @@ import { cur } from '../theme';
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All' },
   { value: 'SLS_REQUISITION_MASTER_OPEN', label: 'Pending' },
-  { value: 'approved', label: 'Approved' },
-  // { value: 'Invoice', label: 'Invoice' },
-  { value: 'Delivered', label: 'Delivered' },
-  // { value: 'cancelled', label: 'cancelled' },
+  { value: 'SLS_REQUISITION_MASTER_APRVD', label: 'Approved' },
+  { value: 'SLS_REQUISITION_MASTER_ClOSE', label: 'Invoice' },
 ];
-const DAY_OPTIONS = [7, 10, 15, 30].map((n) => ({ value: n, label: `${n} days` }));
 
 export default function OrdersScreen() {
   const [status, setStatus] = useState('all');
-  const [days, setDays] = useState(15);
   const [selected, setSelected] = useState(null);
-  const orders = useApi(() => api.getOrders({ days, status: status === 'all' ? undefined : status }), [days, status]);
+  const orders = useApi(() => api.getOrders());
 
-  console.log('OrdersScreen: orders.data', orders.data);
   const list = orders.data || [];
   const total = list.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.totalPrice, 0);
 
@@ -35,7 +30,6 @@ export default function OrdersScreen() {
         <PageHeader kicker="Track status and courier" title="Sales Orders" />
         <View className="px-6">
           <View className="mb-3"><Segmented options={STATUS_OPTIONS} value={status} onChange={setStatus} /></View>
-          <View className="mb-6"><Segmented options={DAY_OPTIONS} value={days} onChange={setDays} /></View>
 
           <View className="flex-row justify-between items-center mb-4">
             <Text className="text-sm font-black text-slate-900 uppercase tracking-[1.5px]">{list.length} order{list.length === 1 ? '' : 's'}</Text>

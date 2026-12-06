@@ -8,7 +8,7 @@ import { colors, toYMD } from '../theme';
 // iOS: compact native picker. Android: tap to open the native date dialog.
 const DateField = ({ value, onChange }) => {
   const openAndroid = () =>
-    DateTimePickerAndroid.open({ value, mode: 'date', onChange: (_, d) => d && onChange(d) });
+    DateTimePickerAndroid.open({ value, mode: 'date', onValueChange: (_, d) => d && onChange(d), onDismiss: () => {} });
 
   return (
     <View className="bg-slate-50 border border-slate-100 rounded-2xl pl-11 pr-3 justify-center" style={{ minHeight: 54 }}>
@@ -17,7 +17,7 @@ const DateField = ({ value, onChange }) => {
       </View>
       {Platform.OS === 'ios' ? (
         <View className="items-start">
-          <DateTimePicker value={value} mode="date" display="compact" accentColor={colors.brand600} onChange={(_, d) => d && onChange(d)} />
+          <DateTimePicker value={value} mode="date" display="compact" accentColor={colors.brand600} onValueChange={(_, d) => d && onChange(d)} onDismiss={() => {}} />
         </View>
       ) : (
         <Pressable onPress={openAndroid} className="py-4">

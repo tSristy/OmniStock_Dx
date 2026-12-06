@@ -3,10 +3,7 @@ import { USE_MOCK } from './config';
 import { request as r } from './http';
 import mock from './mock';
 
-// The backend sends strings ("0", "true"). Screens get real types:
-//   unit_price -> number
-//   in_stock   -> boolean
-//   available  -> number of units, or null when the backend only says in/out of stock
+
 const toNum = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
 export const normalizeProduct = (p) => {
   const flag = typeof p.available === 'boolean' ? p.available : String(p.available).toLowerCase() === 'true' ? true : String(p.available).toLowerCase() === 'false' ? false : null;
@@ -18,6 +15,26 @@ export const normalizeProduct = (p) => {
     in_stock: flag !== null ? flag : qty > 0,
   };
 };
+
+const ymdLocal = (iso) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso || '').slice(0, 10);
+  const p = (x) => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+const depositStatus = (s) => (/open|draft|pending|new/i.test(s || '') ? 'pending' : /cancel|reject|void/i.test(s || '') ? 'cancelled' : 'approved');
+export const normalizeDeposit = (d) => ({
+  id: String(d.id),
+  voucher_no: d.voucherNo ?? d.voucher_no ?? '',
+  narration: d.narration || '',
+  date: ymdLocal(d.depositDate ?? d.voucherDate ?? d.date),
+  bank_id: d.debitHead ?? d.bank_id,
+  bank_name: d.debitHeadName ?? d.bank_name ?? '',
+  amount: Number(d.totalAmount ?? d.amount) || 0,
+  status: d.status || depositStatus(d.txnStatus),
+  txn_status: d.txnStatus,
+  attachment_url: d.fileName ?? d.attachment_url ?? null,
+});
 
 const real = {
   // auth
@@ -31,20 +48,28 @@ const real = {
 
   // inventory + orders
   getProducts: async (params) => ((await r('GET', '/productList', { query: params })) || []).map(normalizeProduct),
-  getOrders: (params) => r('GET', '/orderList', { query: params }), // { days, status }
-  createOrder: (order) => r('POST', '/createOrder', { body: order }), // { items:[{product_id,qty,unit_price}], note }
+  getOrders: (params) => r('GET', '/orderList', { query: params }), 
+  createOrder: (order) => r('POST', '/createOrder', { body: order }), 
 
   // finance
-  getLedger: () => r('GET', '/ledgerList'),
+  getLedger: (customerCode) => {
+    if (!customerCode) return Promise.reject(new Error('Your customer code is missing. Please sign in again.'));
+    return r('GET', '/customerLedger', { query: { customerCode } });
+  },
   getBanks: () => r('GET', '/bankList'),
-  getDeposits: () => r('GET', '/depositList'),
+  getDeposits: async () => ((await r('GET', '/depositList')) || []).map(normalizeDeposit),
   createDeposit: (d) => {
     const f = new FormData();
-    f.append('voucher_no', d.voucher_no);
-    f.append('date', d.date);
-    f.append('bank_id', d.bank_id);
-    f.append('amount', String(d.amount));
-    if (d.attachment) f.append('attachment', { uri: d.attachment.uri, name: d.attachment.name, type: d.attachment.mimeType || 'application/form-data' });
+    const text = { depositDate: d.depositDate, narration: d.narration, debitHead: d.debitHead, totalAmount: d.totalAmount, businessUnit: d.businessUnit ?? '', customerCode: d.customerCode };
+    for (const [k, v] of Object.entries(text)) {
+      if (v === undefined || v === null || typeof v === 'object') throw new Error(`Deposit field "${k}" is missing or invalid.`);
+      f.append(k, String(v));
+    }
+    const a = d.image;
+    if (a) {
+      if (!a.uri) throw new Error('The attachment could not be read. Please pick it again.');
+      f.append('image', { uri: a.uri, name: a.name || 'attachment', type: a.mimeType || 'application/octet-stream' });
+    }
     return r('POST', '/createDeposit', { form: f });
   },
 

@@ -8,6 +8,7 @@ import DepositForm from '../components/DepositForm';
 import Icon from '../components/Icon';
 import { useApi } from '../hooks/useApi';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { colors, bigShadow, cardShadow, cur, formatDate } from '../theme';
 import { tap, press } from '../haptics';
 
@@ -15,7 +16,8 @@ export default function FinanceScreen() {
   const [tab, setTab] = useState('ledger');
   const [depositOpen, setDepositOpen] = useState(false);
   const dash = useApi(() => api.getDashboard(), []);
-  const ledger = useApi(() => api.getLedger(), []);
+  const { user } = useAuth();
+  const ledger = useApi(() => api.getLedger(user?.customerCode), [user?.customerCode]);
   const deposits = useApi(() => api.getDeposits(), []);
 
   const refreshAll = () => Promise.all([dash.refresh(), ledger.refresh(), deposits.refresh()]);
@@ -76,7 +78,8 @@ export default function FinanceScreen() {
                   </View>
                   <View className="shrink">
                     <Text className="font-bold text-slate-900 text-sm" numberOfLines={1}>{d.bank_name}</Text>
-                    <Text className="text-[11px] text-slate-400 font-medium">{formatDate(d.date)} • {d.voucher_no}</Text>
+                    <Text className="text-[11px] text-slate-400 font-medium" numberOfLines={1}>{formatDate(d.date)} • {d.voucher_no}</Text>
+                    {d.narration ? <Text className="text-[11px] text-slate-500 font-medium mt-0.5" numberOfLines={1}>{d.narration}</Text> : null}
                   </View>
                 </View>
                 <View className="items-end gap-1.5">

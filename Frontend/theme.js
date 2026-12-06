@@ -47,10 +47,22 @@ export const toYMD = (date) => {
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const formatDate = (ymd) => {
-  const [y, m, d] = String(ymd).split('-').map(Number);
-  return y ? `${d} ${MONTHS[m - 1]} ${y}` : String(ymd);
+// Accepts a plain date ("2026-12-06") or a full timestamp ("2026-12-05T18:00:00Z").
+// A timestamp is shown in the phone's own time zone, so 18:00 UTC on the 5th is the 6th in Bangladesh.
+export const formatDate = (value) => {
+  if (value === undefined || value === null || value === '') return '';
+  const str = String(value);
+  let y, m, d;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    [y, m, d] = str.split('-').map(Number);
+  } else {
+    const dt = new Date(str);
+    if (Number.isNaN(dt.getTime())) return str;
+    y = dt.getFullYear(); m = dt.getMonth() + 1; d = dt.getDate();
+  }
+  return `${d} ${MONTHS[m - 1]} ${y}`;
 };
+
 
 export const initials = (name = '') =>
   name.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join('') || '?';
@@ -58,3 +70,6 @@ export const NAV_HEIGHT = 64;
 
 // Most units a customer may order of a product (null = backend only says in/out of stock)
 export const maxQty = (p) => (p.available == null ? 999999 : p.available);
+
+// DD/MM/YYYY (the deposit API wants dates like 03/12/2026)
+export const toDMY = (date) => `${String(date.getDate()).padStart(2, '0')}/${String(date.getMonth() + 1).padStart(2, '0')}/${date.getFullYear()}`;

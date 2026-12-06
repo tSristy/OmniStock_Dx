@@ -80,9 +80,9 @@ Where inputs go: **Header** / **Query** (after `?` in the URL) / **Body** (JSON)
 | # | Call | Header | Query | Body / Form | `data` you send back |
 |---|---|---|---|---|---|
 | 9 | `GET /ledgerList` (**proposed**) | token | none | none | `[ledger_row]`, **oldest first** |
-| 10 | `GET /bankList` (**proposed**) | token | none | none | `[{ id, name, account_no }]` |
+| 10 | `GET /bankList` | token | none | none | `[{ id, accountNo, bankName, accountHead }]` (confirmed) |
 | 11 | `GET /depositList` (**proposed**) | token | none | none | `[deposit]`, newest first |
-| 12 | `POST /createDeposit` (**proposed**) | token | none | **Form** (multipart): `voucher_no`, `date`, `bank_id`, `amount`, optional file `attachment` (PDF/JPG/PNG, max 5 MB) | the created `deposit` with `status: "pending"` |
+| 12 | `POST /createDeposit` (confirmed in Postman) | token | none | **Form** (multipart): `depositDate` (`DD/MM/YYYY`), `narration`, `debitHead` (the bank's `accountHead`), `totalAmount`, `businessUnit` (may be empty), `customerCode`, optional file `image` (photo, PDF or any document, max 5 MB) | the created `deposit`, status `pending` |
 
 `ledger_row`:
 ```json
@@ -99,6 +99,8 @@ Where inputs go: **Header** / **Query** (after `?` in the URL) / **Body** (JSON)
 ```
 A deposit changes the balance only after it is approved.
 
+`debitHead` is the `accountHead` of the bank the distributor picked from `/bankList` (for example `"1054"`), not the numeric `id`. `customerCode` and `businessUnit` come from the logged-in user. The attachment can be a photo taken with the camera, a photo from the gallery, or any file from the phone.
+
 ### Profile
 | # | Call | Header | Query | Body | `data` you send back |
 |---|---|---|---|---|---|
@@ -114,7 +116,8 @@ A deposit changes the balance only after it is approved.
 3. What does `/login` return: token only, or token plus user details? What is the token field called?
 4. Auth header: is it `Authorization: Bearer <token>`, or another header name?
 5. Error shape: for a wrong password, what do you send? (The app expects a `message` text next to a non-SUCCESS `result`.)
-6. Which endpoint supplies the sell-out value, and is there a way for the distributor to enter sell-out in the app?
+6. Does `/login` return `customerCode`, `companyCode` and `businessUnit` for the user? The app sends them in orders and deposits.
+7. Which endpoint supplies the sell-out value, and is there a way for the distributor to enter sell-out in the app?
 
 ## 4. Not built yet (in the business proposal)
 Notifications (send to all/individual, read status), pagination, token refresh, order/deposit push updates, and a sell-out entry screen.

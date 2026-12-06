@@ -25,10 +25,10 @@ const PRODUCTS = [
 const byId = (id) => PRODUCTS.find((p) => p.id === id);
 
 const BANKS = [
-  { id: '1', name: 'Dutch-Bangla Bank', account_no: '****1234' },
-  { id: '2', name: 'BRAC Bank', account_no: '****8821' },
-  { id: '3', name: 'City Bank', account_no: '****4410' },
-  { id: '4', name: 'Islami Bank', account_no: '****7305' },
+  { id: 61, accountNo: '103.110.37799', bankName: 'Dutch Bangla Bank LTD', accountHead: '1035' },
+  { id: 83, accountNo: '1555204705769001', bankName: 'BRAC Bank LTD', accountHead: '1033' },
+  { id: 63, accountNo: '1421996799001', bankName: 'The City Bank LTD', accountHead: '1045' },
+  { id: 78, accountNo: '20501770100472703', bankName: 'Islami Bank Bangladesh LTD', accountHead: '1038' },
 ];
 
 const COURIER = { name: 'Pathao Courier', tracking_no: 'PC-88213', phone: '01700-000000' };
@@ -58,9 +58,9 @@ let ORDERS = [
 ];
 
 let DEPOSITS = [
-  { id: 'd1', voucher_no: 'DEP-860', date: daysAgo(20), bank_id: '1', bank_name: 'Dutch-Bangla Bank', amount: 1800000, status: 'approved', attachment_url: null },
-  { id: 'd2', voucher_no: 'DEP-901', date: daysAgo(10), bank_id: '2', bank_name: 'BRAC Bank', amount: 500000, status: 'approved', attachment_url: null },
-  { id: 'd3', voucher_no: 'DEP-955', date: daysAgo(3), bank_id: '1', bank_name: 'Dutch-Bangla Bank', amount: 300000, status: 'pending', attachment_url: null },
+  { id: 'd1', voucher_no: 'DEP-860', date: daysAgo(20), bank_id: '1035', bank_name: 'Dutch Bangla Bank LTD', amount: 1800000, status: 'approved', attachment_url: null },
+  { id: 'd2', voucher_no: 'DEP-901', date: daysAgo(10), bank_id: '1033', bank_name: 'BRAC Bank LTD', amount: 500000, status: 'approved', attachment_url: null },
+  { id: 'd3', voucher_no: 'DEP-955', date: daysAgo(3), bank_id: '1035', bank_name: 'Dutch Bangla Bank LTD', amount: 300000, status: 'pending', attachment_url: null },
 ];
 
 let PROFILE = {
@@ -118,14 +118,18 @@ const mock = {
     return delay(clone([...list].sort((a, b) => (a.date < b.date ? 1 : -1))));
   },
 
-  createOrder: async ({ items, note }) => {
+  createOrder: async ({ items, note, remarks }) => {
     if (!items || !items.length) throw new Error('Your cart is empty.');
-    for (const it of items) {
-      const p = byId(it.product_id);
-      if (!p || it.qty > p.available) throw new Error(`${p ? p.product_name : 'A product'} has only ${p ? p.available : 0} available.`);
+    // accepts the real payload ({ productCode, quantity }) and the older one ({ product_id, qty })
+    const lines = items.map((i) => {
+      const p = i.product_id != null ? byId(i.product_id) : PRODUCTS.find((x) => x.sku === i.productCode);
+      return { p, qty: i.qty ?? i.quantity };
+    });
+    for (const { p, qty } of lines) {
+      if (!p || qty > p.available) throw new Error(`${p ? p.product_name : 'A product'} has only ${p ? p.available : 0} available.`);
     }
-    const order = makeOrder(0, 'pending', items.map((i) => [i.product_id, i.qty]));
-    order.note = note || '';
+    const order = makeOrder(0, 'pending', lines.map(({ p, qty }) => [p.id, qty]));
+    order.note = note || remarks || '';
     ORDERS = [...ORDERS, order];
     return delay(clone(order), 700);
   },
@@ -135,10 +139,11 @@ const mock = {
   getDeposits: () => delay(clone([...DEPOSITS].sort((a, b) => (a.date < b.date ? 1 : -1)))),
 
   createDeposit: async (d) => {
-    const bank = BANKS.find((b) => b.id === d.bank_id);
+    const bank = BANKS.find((b) => b.accountHead === String(d.debitHead));
     if (!bank) throw new Error('Select a bank account.');
-    if (!(Number(d.amount) > 0)) throw new Error('Enter a valid amount.');
-    const dep = { id: `d${Date.now()}`, voucher_no: d.voucher_no, date: d.date, bank_id: bank.id, bank_name: bank.name, amount: Number(d.amount), status: 'pending', attachment_url: d.attachment ? d.attachment.name : null };
+    if (!(Number(d.totalAmount) > 0)) throw new Error('Enter a valid amount.');
+    const [dd, mm, yyyy] = String(d.depositDate).split('/');
+    const dep = { id: `d${Date.now()}`, voucher_no: d.narration, date: `${yyyy}-${mm}-${dd}`, bank_id: bank.accountHead, bank_name: bank.bankName, amount: Number(d.totalAmount), status: 'pending', attachment_url: d.image ? d.image.name : null };
     DEPOSITS = [...DEPOSITS, dep];
     return delay(clone(dep), 700);
   },

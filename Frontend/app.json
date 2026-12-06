@@ -5,13 +5,34 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.omnistock.dmsims"
     },
     "android": {
-      "package": "com.omnistock.dmsims"
-    }
+      "package": "com.omnistock.dmsims",
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow OmniStock to attach a deposit slip from your photos.",
+          "cameraPermission": "Allow OmniStock to take a photo of your deposit slip."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7203ea1f-2690-40ad-8ffb-a15b3485e603"
+      }
+    },
+    "owner": "tsr1sty"
   }
 }
