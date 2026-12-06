@@ -11,9 +11,11 @@ import { cur } from '../theme';
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All' },
-  { value: 'pending', label: 'Pending' },
+  { value: 'SLS_REQUISITION_MASTER_OPEN', label: 'Pending' },
   { value: 'approved', label: 'Approved' },
-  { value: 'cancelled', label: 'Cancelled' },
+  // { value: 'Invoice', label: 'Invoice' },
+  { value: 'Delivered', label: 'Delivered' },
+  // { value: 'cancelled', label: 'cancelled' },
 ];
 const DAY_OPTIONS = [7, 10, 15, 30].map((n) => ({ value: n, label: `${n} days` }));
 
@@ -23,8 +25,9 @@ export default function OrdersScreen() {
   const [selected, setSelected] = useState(null);
   const orders = useApi(() => api.getOrders({ days, status: status === 'all' ? undefined : status }), [days, status]);
 
+  console.log('OrdersScreen: orders.data', orders.data);
   const list = orders.data || [];
-  const total = list.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0);
+  const total = list.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.totalPrice, 0);
 
   return (
     <>

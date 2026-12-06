@@ -10,6 +10,7 @@ import { useToast } from '../context/ToastContext';
 import api from '../services/api';
 import { colors, cur, maxQty } from '../theme';
 import { success } from '../haptics';
+import { useAuth } from '../context/AuthContext';
 
 const CartLine = ({ item, onQty, onRemove }) => {
   const { product, qty } = item;
@@ -43,16 +44,19 @@ const CartLine = ({ item, onQty, onRemove }) => {
 
 const CartSheet = ({ visible, onClose }) => {
   const cart = useCart();
+  const { user } = useAuth();
   const { notify } = useToast();
   const [noteText, setNoteText] = useState('');
   const [busy, setBusy] = useState(false);
-
   const place = async () => {
     setBusy(true);
     try {
       const order = await api.createOrder({
-        items: cart.items.map((i) => ({ product_id: i.product.id, qty: i.qty, unit_price: i.product.unit_price })),
-        note: noteText.trim(),
+        items: cart.items.map((i) => ({ productCode: i.product.sku, quantity: i.qty, unitPrice: i.product.unit_price, sellPrice: i.product.unit_price, ttlSellPrice: i.product.unit_price * i.qty})),
+        customerCode: user.customerCode,
+        companyCode: user.companyCode,
+        totalPrice: cart.total,
+        remarks: noteText.trim(),
       });
       success();
       cart.clear();

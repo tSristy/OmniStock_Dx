@@ -44,7 +44,7 @@ const real = {
     f.append('date', d.date);
     f.append('bank_id', d.bank_id);
     f.append('amount', String(d.amount));
-    if (d.attachment) f.append('attachment', { uri: d.attachment.uri, name: d.attachment.name, type: d.attachment.mimeType || 'application/octet-stream' });
+    if (d.attachment) f.append('attachment', { uri: d.attachment.uri, name: d.attachment.name, type: d.attachment.mimeType || 'application/form-data' });
     return r('POST', '/createDeposit', { form: f });
   },
 

@@ -28,8 +28,8 @@ export default function LoginScreen() {
   const [companiesError, setCompaniesError] = useState(null);
 
   const [companyCode, setCompanyCode] = useState('');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [username, setUsername] = useState('Cus01');
+  const [password, setPassword] = useState('Cus01');
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -117,7 +117,7 @@ export default function LoginScreen() {
             </View>
 
             <Text className="text-[28px] leading-8 font-extrabold text-white tracking-tight mt-20">
-              Distributor Portal
+              Partner Portal
             </Text>
             <Text className="text-[13px] leading-5 text-brand-200 mt-1.5 max-w-[260px]">
               Sign in to manage stock, browse pricing, and submit orders.

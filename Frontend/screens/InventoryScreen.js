@@ -30,6 +30,8 @@ export default function InventoryScreen() {
     );
   }, [products.data, search]);
 
+  console.log('InventoryScreen: products.data', list);
+
   const onAdd = (product, qtyText, reset) => {
     const n = parseInt(qtyText, 10);
     if (!n || n < 1) { notify('Enter a quantity of 1 or more.', 'error'); return; }

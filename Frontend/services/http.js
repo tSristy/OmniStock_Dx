@@ -33,6 +33,7 @@ export async function request(method, path, { query, body, form } = {}) {
   try {
     res = await fetch(url, { method, headers, body: payload, signal: ctrl.signal });
   } catch (e) {
+    console.log('Request failed', method, url, e);
     throw new Error(e.name === 'AbortError' ? 'Request timed out. Please try again.' : 'Cannot reach the server. Check your connection.');
   } finally {
     clearTimeout(timer);

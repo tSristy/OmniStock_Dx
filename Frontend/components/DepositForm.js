@@ -20,7 +20,7 @@ const DepositForm = ({ visible, onClose, onDone }) => {
   const [banksLoading, setBanksLoading] = useState(false);
   const [voucherNo, setVoucherNo] = useState('');
   const [date, setDate] = useState(new Date());
-  const [bankId, setBankId] = useState('');
+  const [bankCode, setBankCode] = useState('');
   const [amount, setAmount] = useState('');
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -32,7 +32,7 @@ const DepositForm = ({ visible, onClose, onDone }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
-  const reset = () => { setVoucherNo(''); setDate(new Date()); setBankId(''); setAmount(''); setFile(null); };
+  const reset = () => { setVoucherNo(''); setDate(new Date()); setBankCode(''); setAmount(''); setFile(null); };
 
   const pickFile = async () => {
     tap();
@@ -47,13 +47,13 @@ const DepositForm = ({ visible, onClose, onDone }) => {
     setFile(f);
   };
 
-  const valid = voucherNo.trim() && bankId && parseFloat(amount) > 0;
+  const valid = voucherNo.trim() && bankCode && parseFloat(amount) > 0;
 
   const submit = async () => {
     if (!valid || busy) return;
     setBusy(true);
     try {
-      await api.createDeposit({ voucher_no: voucherNo.trim(), date: toYMD(date), bank_id: bankId, amount: parseFloat(amount), attachment: file });
+      await api.createDeposit({ voucher_no: voucherNo.trim(), date: toYMD(date), bank_code: bankCode, amount: parseFloat(amount), attachment: file });
       success();
       reset();
       onClose();
@@ -94,9 +94,9 @@ const DepositForm = ({ visible, onClose, onDone }) => {
             placeholder="Select bank account"
             title="Bank account"
             loading={banksLoading}
-            value={bankId}
-            onChange={setBankId}
-            options={banks.map((b) => ({ value: b.id, label: b.name, sub: `A/C ${b.account_no}` }))}
+            value={bankCode}
+            onChange={setBankCode}
+            options={banks.map((b) => ({ value: b.accountHead, label: b.bankName, sub: `A/C ${b.accountNo}` }))}
           />
         </View>
 
