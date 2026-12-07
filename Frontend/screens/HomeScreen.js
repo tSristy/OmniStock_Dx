@@ -14,7 +14,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNav } from '../context/NavContext';
 import { useApi } from '../hooks/useApi';
 import api from '../services/api';
-import { colors, cardShadow, bigShadow, cur, formatDate, initials } from '../theme';
+import { colors, bigShadow, cur, formatDate, toYMD } from '../theme';
 import { tap, press } from '../haptics';
 
 const DAY_OPTIONS = [10, 15];
@@ -28,6 +28,7 @@ export default function HomeScreen() {
   const [depositOpen, setDepositOpen] = useState(false);
 
   const dash = useApi(() => api.getDashboard(user?.customerCode), [user?.customerCode]);
+  
   const incentive = useApi(() => api.getIncentive(), []);
   const orders = useApi(() => api.getOrders({ days }), [days]);
 
@@ -55,8 +56,8 @@ export default function HomeScreen() {
         {/* Header */}
         <View className="px-6 flex-row justify-between items-center mb-6">
           <View className="shrink">
-            <Text className="text-slate-400 text-xs font-bold uppercase tracking-[2px]">{user.company} • {user.dms_code}</Text>
-            <Text className="text-2xl font-black text-slate-900 tracking-tight" numberOfLines={1}>{user.name}</Text>
+            <Text className="text-slate-400 text-xs font-bold uppercase tracking-[2px]">{[user.companyName ?? user.company ?? user.companyCode, user.loginCode ?? user.dms_code].filter(Boolean).join(' • ')}</Text>
+            <Text className="text-2xl font-black text-slate-900 tracking-tight" numberOfLines={1}>{user.customerName ?? user.name ?? user.loginCode ?? ''}</Text>
           </View>
           <ProfileButton />
         </View>
@@ -79,14 +80,14 @@ export default function HomeScreen() {
             <ErrorBlock message={dash.error} onRetry={dash.reload} />
           ) : d ? (
             <View className="mb-8">
-              <Text className="text-[10px] font-black text-slate-400 uppercase tracking-[3px] mb-4">Until today • {formatDate(d.as_of)}</Text>
+              <Text className="text-[10px] font-black text-slate-400 uppercase tracking-[3px] mb-4">Until today • {formatDate(toYMD(new Date()))}</Text>
               <View className="flex-row gap-4 mb-4">
-                <StatCard label="Order Value" value={cur(d.order_value)} sub="Excluding cancelled" icon="file-invoice-dollar" bg="bg-brand-50" iconColor={colors.brand600} />
-                <StatCard label="Sell-out Value" value={cur(d.sellout_value)} sub="To end customers" icon="chart-line" bg="bg-blue-50" iconColor={colors.blue600} />
+                <StatCard label="Order Value" value={cur(d.totalOrderValue)} sub="Excluding cancelled" icon="file-invoice-dollar" bg="bg-brand-50" iconColor={colors.brand600} />
+                <StatCard label="Sell-out Value" value={cur(d.totalSelloutValue)} sub="To end customers" icon="chart-line" bg="bg-blue-50" iconColor={colors.blue600} />
               </View>
               <View className="flex-row gap-4">
-                <StatCard label="Balance" value={cur(d.balance)} sub="Available" icon="scale-balanced" bg="bg-brand-50" iconColor={colors.brand600} />
-                <StatCard label="Deposits" value={cur(d.deposit_total)} sub="Approved" icon="piggy-bank" bg="bg-blue-50" iconColor={colors.blue600} />
+                <StatCard label="Balance" value={cur(d.totalBalanceValue)} sub="Available" icon="scale-balanced" bg="bg-brand-50" iconColor={colors.brand600} />
+                <StatCard label="Deposits" value={cur(d.totalDepositValue)} sub="Approved" icon="piggy-bank" bg="bg-blue-50" iconColor={colors.blue600} />
               </View>
             </View>
           ) : null}
@@ -113,13 +114,13 @@ export default function HomeScreen() {
               <View className="flex-row bg-slate-200/50 rounded-full p-0.5">
                 {DAY_OPTIONS.map((n) => (
                   <Pressable key={n} onPress={() => { tap(); setDays(n); }} className={`px-3 py-1 rounded-full ${days === n ? 'bg-slate-900' : ''}`}>
-                    <Text className={`text-[11px] font-black ${days === n ? 'text-white' : 'text-slate-500'}`}>{n}D</Text>
+                    <Text className={`text-[11px] font-black ${days === n ? 'text-white' : 'text-slate-500'}`}>{n}</Text>
                   </Pressable>
                 ))}
               </View>
             }
           >
-            Last {days} days
+            Last {days} 
           </SectionTitle>
           <View className="mb-5"><Segmented options={segments} value={status} onChange={setStatus} /></View>
 
@@ -127,7 +128,7 @@ export default function HomeScreen() {
             <ErrorBlock message={orders.error} onRetry={orders.reload} />
           ) : visible.length ? (
             <>
-              {visible.map((o) => <OrderCard key={o.id} order={o} onPress={setSelected} />)}
+              {visible.slice(0, days).map((o) => <OrderCard key={o.id} order={o} onPress={setSelected} />)}
               <Pressable onPress={() => { tap(); go('orders'); }} className="items-center py-3">
                 <Text className="text-brand-600 font-bold text-sm">View all orders</Text>
               </Pressable>

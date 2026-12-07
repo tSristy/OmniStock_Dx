@@ -199,7 +199,7 @@ export default function ProfileScreen() {
           </View>
           <View className="flex-1">
             <Text className="text-rose-600 font-black text-[15px]">Log out</Text>
-            <Text className="text-slate-400 text-xs mt-0.5">Sign out of {user.company}</Text>
+            <Text className="text-slate-400 text-xs mt-0.5">Sign out of {user.companyName ?? user.company ?? user.companyCode ?? 'this account'}</Text>
           </View>
           <Icon name="chevron-right" size={12} color={colors.slate300} />
         </Pressable>
