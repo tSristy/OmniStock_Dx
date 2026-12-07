@@ -7,9 +7,7 @@ import IncentiveCard from '../components/IncentiveCard';
 import OrderCard from '../components/OrderCard';
 import OrderDetailSheet from '../components/OrderDetailSheet';
 import DepositForm from '../components/DepositForm';
-import Segmented from '../components/Segmented';
 import Icon from '../components/Icon';
-import { STATUS_KEYS, statusLabel } from '../components/StatusBadge';
 import { useAuth } from '../context/AuthContext';
 import { useNav } from '../context/NavContext';
 import { useApi } from '../hooks/useApi';
@@ -23,7 +21,6 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const { go } = useNav();
   const [days, setDays] = useState(15);
-  const [status, setStatus] = useState('all');
   const [selected, setSelected] = useState(null);
   const [depositOpen, setDepositOpen] = useState(false);
 
@@ -31,17 +28,16 @@ export default function HomeScreen() {
   
   const incentive = useApi(() => api.getIncentive(), []);
   const orders = useApi(() => api.getOrders({ days }), [days]);
+  const profile = useApi(() => api.getProfile(), []);
 
-  const refreshAll = () => Promise.all([dash.refresh(), incentive.refresh(), orders.refresh()]);
+  const refreshAll = () => Promise.all([dash.refresh(), incentive.refresh(), orders.refresh(), profile.refresh()]);
   const refreshing = dash.refreshing || incentive.refreshing || orders.refreshing;
 
   const all = orders.data || [];
-  const visible = status === 'all' ? all : all.filter((o) => o.status === status);
   const d = dash.data;
-
-  const segments = [{ value: 'all', label: 'All', count: all.length }].concat(
-    STATUS_KEYS.map((k) => ({ value: k, label: statusLabel(k), count: all.filter((o) => o.status === k).length }))
-  );
+  const pr = profile.data;
+  const skipNudge = __DEV__ && process.env.EXPO_PUBLIC_SKIP_PROFILE_NUDGE === 'true';
+  const showProfileNudge = !skipNudge && !!pr && (!pr.bin || !pr.tin);
 
   const actions = [
     { icon: 'file-invoice-dollar', label: 'New Order', bg: 'bg-brand-600', shadow: colors.brand600, onPress: () => go('inventory') },
@@ -63,13 +59,14 @@ export default function HomeScreen() {
         </View>
 
         <View className="px-6">
-          {/* BIN / TIN are required */}
-          {d && !d.profile_complete ? (
+          {/* Gentle reminder only: BIN / TIN are not needed to order or deposit.
+              Hidden while the profile loads or fails, and in dev when EXPO_PUBLIC_SKIP_PROFILE_NUDGE=true. */}
+          {showProfileNudge ? (
             <Pressable onPress={() => { tap(); go('profile'); }} className="flex-row items-center gap-3 bg-brand-50 border border-brand-100 rounded-2xl p-4 mb-6 active:opacity-80">
               <Icon name="id-card" size={18} color={colors.brand600} />
               <View className="flex-1">
                 <Text className="text-slate-900 font-bold text-sm">Complete your profile</Text>
-                <Text className="text-slate-500 text-xs">BIN and TIN numbers are required.</Text>
+                <Text className="text-slate-500 text-xs">Add your BIN and TIN when you have a moment.</Text>
               </View>
               <Icon name="chevron-right" size={12} color={colors.brand600} />
             </Pressable>
@@ -122,13 +119,11 @@ export default function HomeScreen() {
           >
             Last {days} 
           </SectionTitle>
-          <View className="mb-5"><Segmented options={segments} value={status} onChange={setStatus} /></View>
-
           {orders.loading && !orders.data ? <LoadingBlock /> : orders.error && !orders.data ? (
             <ErrorBlock message={orders.error} onRetry={orders.reload} />
-          ) : visible.length ? (
+          ) : all.length ? (
             <>
-              {visible.slice(0, days).map((o) => <OrderCard key={o.id} order={o} onPress={setSelected} />)}
+              {all.slice(0, days).map((o) => <OrderCard key={o.id} order={o} onPress={setSelected} />)}
               <Pressable onPress={() => { tap(); go('orders'); }} className="items-center py-3">
                 <Text className="text-brand-600 font-bold text-sm">View all orders</Text>
               </Pressable>

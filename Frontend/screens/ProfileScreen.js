@@ -19,10 +19,8 @@ const FIELDS = ['bin', 'tin', 'contactNo', 'email', 'address'];
 // BIN and TIN are mandatory
 export const validateProfile = (f) => {
   const e = {};
-  if (!f.bin) e.bin = 'BIN is required';
-  else if (f.bin.length !== BIN_LENGTH) e.bin = `BIN must be ${BIN_LENGTH} digits`;
-  if (!f.tin) e.tin = 'TIN is required';
-  else if (f.tin.length !== TIN_LENGTH) e.tin = `TIN must be ${TIN_LENGTH} digits`;
+  if (f.bin && f.bin.length !== BIN_LENGTH) e.bin = `BIN must be ${BIN_LENGTH} digits`;
+  if (f.tin && f.tin.length !== TIN_LENGTH) e.tin = `TIN must be ${TIN_LENGTH} digits`;
   if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Enter a valid email';
   return e;
 };
@@ -128,7 +126,7 @@ export default function ProfileScreen() {
               </View>
               <View className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-full ${taxDone ? 'bg-white/10' : 'bg-amber-400/20'}`}>
                 <Icon name={taxDone ? 'circle-check' : 'triangle-exclamation'} size={11} color={taxDone ? colors.brand200 : colors.warn} />
-                <Text className={`text-[11px] font-bold uppercase tracking-[1px] ${taxDone ? 'text-brand-100' : 'text-amber-300'}`}>{taxDone ? 'BIN & TIN added' : 'BIN / TIN needed'}</Text>
+                <Text className={`text-[11px] font-bold uppercase tracking-[1px] ${taxDone ? 'text-brand-100' : 'text-amber-300'}`}>{taxDone ? 'BIN & TIN added' : 'BIN / TIN not added'}</Text>
               </View>
             </View>
           </View>
@@ -187,7 +185,7 @@ export default function ProfileScreen() {
               className={`py-5 bg-brand-600 rounded-3xl flex-row items-center justify-center gap-3 active:bg-brand-700 ${busy || !dirty ? 'opacity-40' : ''}`}
             >
               {busy ? <ActivityIndicator color="#fff" /> : <Icon name="floppy-disk" size={14} color="#fff" />}
-              <Text className="text-white font-black text-sm uppercase tracking-[2px]">{busy ? 'Saving…' : dirty ? 'Save changes' : taxDone ? 'All saved' : 'Add BIN & TIN to continue'}</Text>
+              <Text className="text-white font-black text-sm uppercase tracking-[2px]">{busy ? 'Saving…' : dirty ? 'Save changes' : taxDone ? 'All saved' : 'Add BIN & TIN'}</Text>
             </Pressable>
           </>
         ) : null}
