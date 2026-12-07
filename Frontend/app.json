@@ -1,7 +1,9 @@
 {
   "expo": {
-    "name": "Dx Partner App",
+    "name": "Dx Partner",
     "slug": "dx-partner-app",
+    "description": "Order, deposit and track your stock and balance with Dx.",
+    "icon": "./assets/icon.png",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -11,7 +13,8 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.omnistock.dmsims",
+      "bundleIdentifier": "com.dx.partner",
+      "buildNumber": "1",
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
@@ -19,14 +22,19 @@
       }
     },
     "android": {
-      "package": "com.omnistock.dmsims"
+      "package": "com.dx.partner",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0F172A"
+      }
     },
     "plugins": [
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow OmniStock to attach a deposit slip from your photos.",
-          "cameraPermission": "Allow OmniStock to take a photo of your deposit slip.",
+          "photosPermission": "Allow Dx Partner to attach a deposit slip from your photos.",
+          "cameraPermission": "Allow Dx Partner to take a photo of your deposit slip.",
           "microphonePermission": false
         }
       ],
@@ -39,11 +47,11 @@
         }
       ]
     ],
+    "owner": "tsr1sty",
     "extra": {
       "eas": {
-        "projectId": "7203ea1f-2690-40ad-8ffb-a15b3485e603"
+        "projectId": "7ae1e8a6-bf89-4e70-8d76-eb07ac2b9eeb"
       }
-    },
-    "owner": "tsr1sty"
+    }
   }
 }

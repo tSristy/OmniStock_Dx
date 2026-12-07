@@ -24,7 +24,7 @@ export default function FinanceScreen() {
   const refreshing = dash.refreshing || ledger.refreshing || deposits.refreshing;
   const onDone = () => { dash.reload(true); ledger.reload(true); deposits.reload(true); };
 
-  const entries = [...(ledger.data?.transactions || [])].reverse(); // API is oldest-first; show newest first
+  const entries = [...(ledger.data?.transactions || [])]; // API is oldest-first; show newest first
 
   return (
     <>
@@ -34,7 +34,7 @@ export default function FinanceScreen() {
         <View className="px-6">
           <View style={bigShadow(colors.slate900)} className="bg-slate-900 rounded-[32px] p-6 mb-6">
             <Text className="text-slate-400 text-xs font-black uppercase tracking-[3px]">Available balance</Text>
-            <Text className="text-white text-[34px] font-black mt-2 mb-5" numberOfLines={1} adjustsFontSizeToFit>{dash.data ? cur(dash.data.totalDepositValue) : '—'}</Text>
+            <Text className="text-white text-[34px] font-black mt-2 mb-5" numberOfLines={1} adjustsFontSizeToFit>{dash.data ? cur(dash.data.totalBalanceValue) : '—'}</Text>
             <Pressable onPress={() => { press(); setDepositOpen(true); }} className="self-start flex-row items-center gap-2 bg-brand-600 rounded-full px-5 py-3 active:bg-brand-700">
               <Icon name="plus" size={12} color="#fff" />
               <Text className="text-white font-black text-[12px] uppercase tracking-[1px]">New deposit</Text>

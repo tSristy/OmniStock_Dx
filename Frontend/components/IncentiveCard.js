@@ -27,7 +27,7 @@ const IncentiveCard = ({ incentive }) => {
         </View>
       </View>
 
-      <Text className="text-brand-100 text-[10px] font-bold uppercase tracking-[1.5px]">Earned so far</Text>
+      <Text className="text-brand-100 text-[10px] font-bold mb-2 uppercase tracking-[1.5px]">Earned so far</Text>
       <Text className="text-white text-4xl font-black mb-1">{cur(earned)}</Text>
 
       {hasTarget ? (

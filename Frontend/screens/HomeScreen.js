@@ -26,7 +26,7 @@ export default function HomeScreen() {
 
   const dash = useApi(() => api.getDashboard(user?.customerCode), [user?.customerCode]);
   
-  const incentive = useApi(() => api.getIncentive(), []);
+  const incentive = {data:{ period: formatDate(toYMD(new Date())), earned: 0, sales_achieved: 0, sales_target: 10, note: 'Calculated by Back office' }};
   const orders = useApi(() => api.getOrders({ days }), [days]);
   const profile = useApi(() => api.getProfile(), []);
 

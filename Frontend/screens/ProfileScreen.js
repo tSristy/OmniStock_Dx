@@ -114,9 +114,9 @@ export default function ProfileScreen() {
         >
           <View className="items-center">
             <View className="h-24 w-24 rounded-full bg-brand-600 items-center justify-center border-4 border-white/20 mb-4">
-              <Text className="text-white text-[32px] font-black">{initials(p?.customerName) || 'Test'}</Text>
+              <Text className="text-white text-[32px] font-black">{initials(p?.customerName || user.loginCode)}</Text>
             </View>
-            <Text className="text-white text-[22px] font-black tracking-tight text-center" numberOfLines={2}>{p?.customerName || 'Test Customer'}</Text>
+            <Text className="text-white text-[22px] font-black tracking-tight text-center" numberOfLines={2}>{p?.customerName || user.loginCode}</Text>
             {/* <Text className="text-slate-300 text-sm font-medium mt-1">{user.companyCode}</Text> */}
 
             <View className="flex-row flex-wrap justify-center gap-2 mt-4">
