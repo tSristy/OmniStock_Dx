@@ -27,7 +27,7 @@ export default function HomeScreen() {
   const [selected, setSelected] = useState(null);
   const [depositOpen, setDepositOpen] = useState(false);
 
-  const dash = useApi(() => api.getDashboard(), []);
+  const dash = useApi(() => api.getDashboard(user?.customerCode), [user?.customerCode]);
   const incentive = useApi(() => api.getIncentive(), []);
   const orders = useApi(() => api.getOrders({ days }), [days]);
 

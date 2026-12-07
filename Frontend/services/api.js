@@ -61,7 +61,7 @@ const real = {
   logout: () => r('POST', '/logout'),
 
   // home
-  getDashboard: () => r('GET', '/dashboard'),
+  getDashboard: (customerCode) => r('GET', '/customerDashBoard', { query: { customerCode } }),
   getIncentive: () => r('GET', '/incentive'),
 
   // inventory + orders

@@ -28,8 +28,8 @@ export default function LoginScreen() {
   const [companiesError, setCompaniesError] = useState(null);
 
   const [companyCode, setCompanyCode] = useState('');
-  const [username, setUsername] = useState('Cus01');
-  const [password, setPassword] = useState('Cus01');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
