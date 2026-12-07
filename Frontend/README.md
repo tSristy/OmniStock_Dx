@@ -20,7 +20,7 @@ screens/                Login, Home, Inventory, Orders, Finance, Profile
 navigation/MainTabs.js  floating tab bar
 components/             reusable pieces (cards, sheets, form fields)
 context/                Auth (saved login), Cart, Toast, Nav
-services/api.js         every backend call (contract: docs/API.md)
+services/api.js         every backend call
 services/mock.js        sample data used when no API URL is set
 theme.js                colors, currency symbol, formatting helpers
 ```

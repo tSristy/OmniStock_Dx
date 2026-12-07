@@ -19,8 +19,8 @@ const OrderDetailSheet = ({ order, onClose }) => (
     {order && (
       <View>
         <SheetHeader
-          title={order.order_no}
-          subtitle={formatDate(order.date)}
+          title={order.orderCode}
+          subtitle={formatDate(order.transactionDate)}
           onClose={onClose}
           right={<View className="mt-3"><StatusBadge status={order.status} /></View>}
         />
@@ -29,17 +29,17 @@ const OrderDetailSheet = ({ order, onClose }) => (
           {order.items.map((it, i) => (
             <View key={`${it.product_id}-${i}`} className={`p-4 flex-row justify-between ${i ? 'border-t border-slate-100' : ''}`}>
               <View className="flex-1 pr-3">
-                <Text className="font-bold text-slate-900 text-sm">{it.product_name}</Text>
-                <Text className="text-[11px] text-slate-400 mt-0.5">{it.qty} × {cur(it.unit_price)}</Text>
+                <Text className="font-bold text-slate-900 text-sm">{it.productName}</Text>
+                <Text className="text-[11px] text-slate-400 mt-0.5">{it.quantity} × {cur(it.unitPrice)}</Text>
               </View>
-              <Text className="font-extrabold text-slate-900 text-sm">{cur(it.qty * it.unit_price)}</Text>
+              <Text className="font-extrabold text-slate-900 text-sm">{cur(it.quantity * it.unitPrice)}</Text>
             </View>
           ))}
         </View>
 
         <View className="bg-slate-900 rounded-[32px] p-6 flex-row justify-between items-center mb-4">
           <Text className="text-slate-400 text-[10px] font-black uppercase tracking-[1.5px]">Order total</Text>
-          <Text className="text-white text-2xl font-black">{cur(order.total)}</Text>
+          <Text className="text-white text-2xl font-black">{cur(order.totalPrice)}</Text>
         </View>
 
         <View className="bg-slate-50 border border-slate-100 rounded-2xl p-4">

@@ -14,7 +14,7 @@ import { colors, cardShadow, bigShadow, initials } from '../theme';
 import { press, success, warn } from '../haptics';
 
 const onlyDigits = (t) => t.replace(/[^0-9]/g, '');
-const FIELDS = ['bin', 'tin', 'phone', 'email', 'address'];
+const FIELDS = ['bin', 'tin', 'contactNo', 'email', 'address'];
 
 // BIN and TIN are mandatory
 export const validateProfile = (f) => {
@@ -61,13 +61,13 @@ export default function ProfileScreen() {
   const { user, signOut, updateUser } = useAuth();
   const { notify } = useToast();
   const profile = useApi(() => api.getProfile(), []);
-  const [form, setForm] = useState({ bin: '', tin: '', phone: '', email: '', address: '' });
+  const [form, setForm] = useState({ bin: '', tin: '', contactNo: '', email: '', address: '' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const p = profile.data;
 
   useEffect(() => {
-    if (p) setForm({ bin: p.bin || '', tin: p.tin || '', phone: p.phone || '', email: p.email || '', address: p.address || '' });
+    if (p) setForm({ bin: p.bin || '', tin: p.tin || '', contactNo: p.contactNo || '', email: p.email || '', address: p.address || '' });
   }, [p]);
 
   const set = (k) => (v) => { setForm((f) => ({ ...f, [k]: v })); if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined })); };
@@ -116,15 +116,15 @@ export default function ProfileScreen() {
         >
           <View className="items-center">
             <View className="h-24 w-24 rounded-full bg-brand-600 items-center justify-center border-4 border-white/20 mb-4">
-              <Text className="text-white text-[32px] font-black">{initials(user.name)}</Text>
+              <Text className="text-white text-[32px] font-black">{initials(p.customerName)}</Text>
             </View>
-            <Text className="text-white text-[22px] font-black tracking-tight text-center" numberOfLines={2}>{user.name}</Text>
-            <Text className="text-slate-300 text-sm font-medium mt-1">{user.company}</Text>
+            <Text className="text-white text-[22px] font-black tracking-tight text-center" numberOfLines={2}>{p.customerName}</Text>
+            {/* <Text className="text-slate-300 text-sm font-medium mt-1">{user.companyCode}</Text> */}
 
             <View className="flex-row flex-wrap justify-center gap-2 mt-4">
               <View className="flex-row items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-full">
                 <Icon name="id-badge" size={11} color={colors.brand200} />
-                <Text className="text-brand-100 text-[11px] font-bold uppercase tracking-[1px]">{user.dms_code}</Text>
+                <Text className="text-brand-100 text-[11px] font-bold uppercase tracking-[1px]">{user.loginCode}</Text>
               </View>
               <View className={`flex-row items-center gap-1.5 px-3 py-1.5 rounded-full ${taxDone ? 'bg-white/10' : 'bg-amber-400/20'}`}>
                 <Icon name={taxDone ? 'circle-check' : 'triangle-exclamation'} size={11} color={taxDone ? colors.brand200 : colors.warn} />
@@ -167,7 +167,7 @@ export default function ProfileScreen() {
               <View className="gap-5">
                 <View>
                   <Label>Phone</Label>
-                  <IconInput icon="phone" placeholder="Phone number" keyboardType="phone-pad" value={form.phone} onChangeText={set('phone')} />
+                  <IconInput icon="phone" placeholder="Phone number" keyboardType="phone-pad" value={form.contactNo} onChangeText={set('contactNo')} />
                 </View>
                 <View>
                   <Label>Email</Label>

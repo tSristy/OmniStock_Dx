@@ -1,4 +1,4 @@
-// Sample backend. Same function names/shapes as the real API (docs/API.md),
+// Sample backend. Same function names/shapes as the real API (services/api.js),
 // so switching to the real server changes nothing in the screens.
 import { toYMD } from '../theme';
 
@@ -134,7 +134,7 @@ const mock = {
     return delay(clone(order), 700);
   },
 
-  getLedger: () => delay(buildLedger()),
+  getLedger: () => delay({ transactions: buildLedger() }),
   getBanks: () => delay(clone(BANKS), 200),
   getDeposits: () => delay(clone([...DEPOSITS].sort((a, b) => (a.date < b.date ? 1 : -1)))),
 

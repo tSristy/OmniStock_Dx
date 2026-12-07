@@ -11,20 +11,31 @@
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.omnistock.dmsims"
+      "bundleIdentifier": "com.omnistock.dmsims",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
     },
     "android": {
-      "package": "com.omnistock.dmsims",
-      "permissions": [
-        "android.permission.RECORD_AUDIO"
-      ]
+      "package": "com.omnistock.dmsims"
     },
     "plugins": [
       [
         "expo-image-picker",
         {
           "photosPermission": "Allow OmniStock to attach a deposit slip from your photos.",
-          "cameraPermission": "Allow OmniStock to take a photo of your deposit slip."
+          "cameraPermission": "Allow OmniStock to take a photo of your deposit slip.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
         }
       ]
     ],

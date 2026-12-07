@@ -4,9 +4,9 @@ import { Text, TextInput } from '../components/AppText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen, PageHeader, EmptyState, LoadingBlock, ErrorBlock } from '../components/Screen';
 import ProductCard from '../components/ProductCard';
-import CartSheet from '../components/CartSheet';
 import Icon from '../components/Icon';
 import { useCart } from '../context/CartContext';
+import { useNav } from '../context/NavContext';
 import { useToast } from '../context/ToastContext';
 import { useApi } from '../hooks/useApi';
 import api from '../services/api';
@@ -16,9 +16,9 @@ import { tap, success } from '../haptics';
 export default function InventoryScreen() {
   const insets = useSafeAreaInsets();
   const cart = useCart();
+  const { openCart } = useNav();
   const { notify } = useToast();
   const [search, setSearch] = useState('');
-  const [cartOpen, setCartOpen] = useState(false);
   const [limit, setLimit] = useState(30); // the real catalog has 1000+ items; render in pages
   const products = useApi(() => api.getProducts(), []);
 
@@ -53,16 +53,6 @@ export default function InventoryScreen() {
         <PageHeader
           kicker="Products available to order"
           title="Active Stock"
-          right={
-            <Pressable onPress={() => { tap(); setCartOpen(true); }} style={cardShadow} className="h-12 w-12 rounded-2xl bg-white border border-slate-100 items-center justify-center active:opacity-80">
-              <Icon name="cart-shopping" size={18} color={colors.slate900} />
-              {cart.lines > 0 ? (
-                <View className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-brand-600 border-2 border-white items-center justify-center">
-                  <Text className="text-white text-[10px] font-black">{cart.lines}</Text>
-                </View>
-              ) : null}
-            </Pressable>
-          }
         />
 
         <View className="px-6">
@@ -104,7 +94,7 @@ export default function InventoryScreen() {
       {/* Floating cart bar */}
       {cart.lines > 0 && (
         <Pressable
-          onPress={() => { tap(); setCartOpen(true); }}
+          onPress={() => { tap(); openCart(); }}
           style={[bigShadow(), { position: 'absolute', left: 24, right: 24, bottom: barBottom }]}
           className="bg-slate-900 rounded-3xl px-6 py-4 flex-row items-center justify-between active:opacity-90"
         >
@@ -119,7 +109,6 @@ export default function InventoryScreen() {
         </Pressable>
       )}
 
-      <CartSheet visible={cartOpen} onClose={() => setCartOpen(false)} />
     </View>
   );
 }

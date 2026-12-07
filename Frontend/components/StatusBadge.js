@@ -13,6 +13,7 @@ const STYLES = {
   invoice: { bg: 'bg-green-100', fg: 'text-green-700', label: 'Invoiced' },
   INVOICE: { bg: 'bg-green-100', fg: 'text-green-700', label: 'Invoiced' },
   SLS_REQUISITION_MASTER_ClOSE: { bg: 'bg-green-100', fg: 'text-green-700', label: 'Invoiced' },
+  SLS_REQUISITION_MASTER_DLVD: { bg: 'bg-green-100', fg: 'text-green-700', label: 'Delivered' },
   cancelled: { bg: 'bg-rose-100', fg: 'text-rose-700', label: 'Cancelled' },
 };
 export const STATUS_KEYS = ['pending', 'approved', 'cancelled'];

@@ -1,7 +1,8 @@
-// The ONE place screens talk to the backend.  Contract: docs/API.md
+// The ONE place screens talk to the backend.
 import { USE_MOCK } from './config';
 import { request as r } from './http';
 import mock from './mock';
+import { toYMD } from '../theme';
 
 
 const toNum = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
@@ -18,9 +19,7 @@ export const normalizeProduct = (p) => {
 
 const ymdLocal = (iso) => {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return String(iso || '').slice(0, 10);
-  const p = (x) => String(x).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  return Number.isNaN(d.getTime()) ? String(iso || '').slice(0, 10) : toYMD(d);
 };
 const depositStatus = (s) => (/open|draft|pending|new/i.test(s || '') ? 'pending' : /cancel|reject|void/i.test(s || '') ? 'cancelled' : 'approved');
 export const normalizeDeposit = (d) => ({
@@ -34,6 +33,25 @@ export const normalizeDeposit = (d) => ({
   status: d.status || depositStatus(d.txnStatus),
   txn_status: d.txnStatus,
   attachment_url: d.fileName ?? d.attachment_url ?? null,
+});
+
+const ledgerType = (t) => (/sales|revenue/i.test(t || '') ? 'Sales' : /bank/i.test(t || '') ? 'Bank' : /cash/i.test(t || '') ? 'Cash' : 'Adjustment');
+export const normalizeLedger = (d = {}) => ({
+  opening: Number(d.openingBalance) || 0,
+  total_debit: Number(d.totalDebit) || 0,
+  total_credit: Number(d.totalCredit) || 0,
+  closing: Number(d.closingBalance) || 0,
+  transactions: (d.transactions || []).map((t, i) => ({
+    id: `${t.voucherNo}-${i}`,
+    date: ymdLocal(t.voucherDate),
+    voucher: t.voucherNo || '',
+    particular: (t.ledgerText || '').trim(),
+    narration: t.remarks || '',
+    debit: Number(t.debitAmount) || 0,
+    credit: Number(t.creditAmount) || 0,
+    balance: Number(t.runningBalance) || 0,
+    type: ledgerType(t.ledgerText),
+  })),
 });
 
 const real = {
@@ -54,7 +72,7 @@ const real = {
   // finance
   getLedger: (customerCode) => {
     if (!customerCode) return Promise.reject(new Error('Your customer code is missing. Please sign in again.'));
-    return r('GET', '/customerLedger', { query: { customerCode } });
+    return r('GET', '/customerLedger', { query: { customerCode } }).then(normalizeLedger);
   },
   getBanks: () => r('GET', '/bankList'),
   getDeposits: async () => ((await r('GET', '/depositList')) || []).map(normalizeDeposit),

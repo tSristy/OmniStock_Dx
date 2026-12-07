@@ -17,7 +17,7 @@ const OrderCard = ({ order, onPress }) => (
         <Icon name="receipt" size={16} color={colors.brand600} />
       </View>
       <View className="shrink">
-        <Text className="font-bold text-sm text-slate-800" numberOfLines={1}>{order.order_no}</Text>
+        <Text className="font-bold text-sm text-slate-800" numberOfLines={1}>{order.orderCode}</Text>
         <Text className="text-[10px] text-slate-400 font-medium uppercase tracking-[1px]">{formatDate(order.transactionDate)} • {order.items.length} item{order.items.length === 1 ? '' : 's'}</Text>
       </View>
     </View>

@@ -24,7 +24,7 @@ export default function FinanceScreen() {
   const refreshing = dash.refreshing || ledger.refreshing || deposits.refreshing;
   const onDone = () => { dash.reload(true); ledger.reload(true); deposits.reload(true); };
 
-  const entries = [...(ledger.data || [])].reverse(); // API is oldest-first; show newest first
+  const entries = [...(ledger.data?.transactions || [])].reverse(); // API is oldest-first; show newest first
 
   return (
     <>

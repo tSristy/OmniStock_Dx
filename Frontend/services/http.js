@@ -55,7 +55,7 @@ export async function request(method, path, { query, body, form } = {}) {
       ? await sendForm(method, url, headers, form, TIMEOUT_MS)
       : await fetch(url, { method, headers, body: payload, signal: ctrl.signal });
   } catch (e) {
-    console.log('Request failed', method, url, e);
+    // console.log('Request failed', method, url, e);
     if (e.name === 'AbortError') throw new Error('Request timed out. Please try again.');
     // Only a real network failure gets the "check your connection" text; anything else shows its own message.
     const network = e instanceof TypeError || /network request failed/i.test(e.message || '');
