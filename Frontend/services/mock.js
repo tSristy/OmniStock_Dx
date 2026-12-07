@@ -105,7 +105,7 @@ const mock = {
   },
 
   // Incentive is calculated by the backend; the app only displays what it gets.
-  getIncentive: () => delay({ period: 'November 2026', earned: 24500, sales_achieved: 612500, sales_target: 1000000, note: 'Calculated by head office' }),
+  getIncentive: () => delay({ period: 'November 2026', earned: 24500, opportunity: 18000, target: 40000, note: 'Calculated by head office' }),
 
   getProducts: async ({ search } = {}) => {
     const q = (search || '').toLowerCase();

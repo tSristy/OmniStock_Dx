@@ -24,6 +24,7 @@ export default function HomeScreen() {
   const [selected, setSelected] = useState(null);
   const [depositOpen, setDepositOpen] = useState(false);
 
+
   const dash = useApi(() => api.getDashboard(user?.customerCode), [user?.customerCode]);
   
   const incentive = {data:{ period: formatDate(toYMD(new Date())), earned: 0, sales_achieved: 0, sales_target: 10, note: 'Calculated by Back office' }};
@@ -52,8 +53,8 @@ export default function HomeScreen() {
         {/* Header */}
         <View className="px-6 flex-row justify-between items-center mb-6">
           <View className="shrink">
-            <Text className="text-slate-400 text-xs font-bold uppercase tracking-[2px]">{[user.companyName ?? user.company ?? user.companyCode, user.loginCode ?? user.dms_code].filter(Boolean).join(' • ')}</Text>
-            <Text className="text-2xl font-black text-slate-900 tracking-tight" numberOfLines={1}>{user.customerName ?? user.name ?? user.loginCode ?? ''}</Text>
+            <Text className="text-slate-400 text-xs font-bold uppercase tracking-[2px]">{[user.companyName ?? user.companyCode, user.loginCode ].filter(Boolean).join(' • ')}</Text>
+            <Text className="text-2xl font-black text-slate-900 tracking-tight" numberOfLines={2}>{user.customerName ?? user.loginCode ?? ''}</Text>
           </View>
           <ProfileButton />
         </View>
