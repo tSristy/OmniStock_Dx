@@ -5,6 +5,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Screen, PageHeader, LoadingBlock, ErrorBlock } from '../components/Screen';
 import { Label, IconInput } from '../components/FormParts';
 import Icon from '../components/Icon';
+import Segmented from '../components/Segmented';
+import ChangePassword from '../components/ChangePassword';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useApi } from '../hooks/useApi';
@@ -62,6 +64,7 @@ export default function ProfileScreen() {
   const [form, setForm] = useState({ bin: '', tin: '', contactNo: '', email: '', address: '' });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState('details');
   const p = profile.data;
 
   useEffect(() => {
@@ -146,6 +149,12 @@ export default function ProfileScreen() {
           <ErrorBlock message={profile.error} onRetry={profile.reload} />
         ) : p ? (
           <>
+            <View className="mb-4">
+              <Segmented options={[{ value: 'details', label: 'Details' }, { value: 'password', label: 'Password' }]} value={tab} onChange={setTab} />
+            </View>
+
+            {tab === 'password' ? <ChangePassword profile={p} onChanged={() => profile.reload(true)} /> : (
+          <>
             <Card icon="file-invoice" title="Tax information" hint="Required to place orders">
               <View className="gap-5">
                 <View>
@@ -187,6 +196,8 @@ export default function ProfileScreen() {
               {busy ? <ActivityIndicator color="#fff" /> : <Icon name="floppy-disk" size={14} color="#fff" />}
               <Text className="text-white font-black text-sm uppercase tracking-[2px]">{busy ? 'Saving…' : dirty ? 'Save changes' : taxDone ? 'All saved' : 'Add BIN & TIN'}</Text>
             </Pressable>
+          </>
+            )}
           </>
         ) : null}
 

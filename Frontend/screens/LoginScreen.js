@@ -16,6 +16,7 @@ import { IconInput, Dropdown } from '../components/FormParts';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { press, warn } from '../haptics';
+import { saveRemembered, loadRemembered, clearRemembered } from '../services/session';
 import { colors } from '../theme';
 
 export default function LoginScreen() {
@@ -31,6 +32,7 @@ export default function LoginScreen() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -52,6 +54,16 @@ export default function LoginScreen() {
     loadCompanies();
   }, [loadCompanies]);
 
+  // Prefill the company and login code saved by "Remember me"
+  useEffect(() => {
+    loadRemembered().then((r) => {
+      if (!r) return;
+      setCompanyCode((c) => c || r.companyCode || '');
+      setUsername((u) => u || r.username || '');
+      setPassword((p) => p || r.password || '');
+    });
+  }, []);
+
   const submit = async () => {
     if (busy) return;
     if (!companyCode || !username.trim() || !password) {
@@ -68,6 +80,8 @@ export default function LoginScreen() {
         password,
         company_code: companyCode,
       });
+      if (remember) saveRemembered({ companyCode, username: username.trim(), password });
+      else clearRemembered();
     } catch (e) {
       warn();
       setError(e.message || 'Could not sign in. Check your credentials.');
@@ -181,6 +195,8 @@ export default function LoginScreen() {
                   }}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  autoComplete="username"
+                  textContentType="username"
                   returnKeyType="next"
                   onSubmitEditing={() => passwordRef.current?.focus()}
                 />
@@ -204,6 +220,8 @@ export default function LoginScreen() {
                   secureTextEntry={!showPw}
                   autoCapitalize="none"
                   autoCorrect={false}
+                  autoComplete="current-password"
+                  textContentType="password"
                   returnKeyType="go"
                   onSubmitEditing={submit}
                   right={
@@ -221,6 +239,14 @@ export default function LoginScreen() {
                   }
                 />
               </View>
+
+              {/* Remember me: keeps company, login code and password in secure storage */}
+              <Pressable onPress={() => setRemember((v) => !v)} hitSlop={8} className="flex-row items-center gap-2.5 -mt-1">
+                <View className={`h-5 w-5 rounded-md border items-center justify-center ${remember ? 'bg-slate-900 border-slate-900' : 'bg-white border-slate-300'}`}>
+                  {remember ? <Icon name="check" size={11} color="#fff" /> : null}
+                </View>
+                <Text className="text-[13px] font-medium text-slate-600">Remember me</Text>
+              </Pressable>
 
               {/* Inline validation / API error */}
               {error ? (

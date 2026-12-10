@@ -66,6 +66,7 @@ let DEPOSITS = [
 let PROFILE = {
   name: 'Rahim Traders', dms_code: 'DMS-0042', company: 'DX Group',
   phone: '01711-000000', email: 'rahim@example.com', address: 'Motijheel, Dhaka',
+  password: 'demo1234',
   bin: '', tin: '', // empty on purpose: shows the "complete your profile" prompt
 };
 
