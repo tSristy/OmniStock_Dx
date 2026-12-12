@@ -53,7 +53,7 @@ const ProductCard = memo(({ product, inCart = 0, onAdd }) => {
       <View className="flex-row items-start justify-between gap-3 mb-3">
         <Text
           className="flex-1 text-[15px] leading-5 font-bold text-slate-900"
-          numberOfLines={2}
+          numberOfLines={4}
         >
           {product.product_name}
         </Text>

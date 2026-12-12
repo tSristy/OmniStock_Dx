@@ -29,8 +29,8 @@ export const ProfileButton = () => {
   const { user } = useAuth();
   const { go } = useNav();
   return (
-    <Pressable onPress={() => go('profile')} style={cardShadow} className="h-12 w-12 rounded-2xl bg-white items-center justify-center border border-slate-100 active:opacity-70">
-      <Text className="text-slate-900 font-black">{initials(user.customerName ?? user.name ?? user.loginCode)}</Text>
+    <Pressable onPress={() => go('profile')} style={cardShadow} className="h-12 w-12 rounded-2xl bg-blue-100 items-center justify-center border border-slate-100 active:opacity-70">
+      <Text className="text-blue-600 font-black">{initials(user.customerName ?? user.name ?? user.loginCode)}</Text>
     </Pressable>
   );
 };
